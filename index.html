@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weź się do roboty v5.6</title> <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+
+    <style>
+        /* --- Zmienne Kolorów --- */
+        :root {
+            /* Podstawowe */
+            --bg-light: #FDF6F6; --bg-dark: #2C2C3E;
+            --text-light: #333; --text-dark: #f0f0f0;
+            --noise-light: url("data:image/svg+xml,%3Csvg viewBox='0 0 1000 1000' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            --noise-dark: url("data:image/svg+xml,%3Csvg viewBox='0 0 1000 1000' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+
+             /* Paleta Akcentów */
+            --c-red: #ff8a80; --c-orange: #ffca80; --c-yellow: #ffd700; --c-green: #c8e6c9;
+            --c-mint: #a7ffeb; --c-lavender: #e1bee7; --c-peach: #ffccbc; --c-pink: #f8bbd0; --c-blue: #b3e5fc;
+
+             /* Ciemne odpowiedniki */
+            --c-red-dark: #c62828; --c-yellow-dark: #f9a825; --c-green-dark: #2e7d32; --c-orange-dark: #fb8c00;
+            --c-mint-dark: #00796b; --c-lavender-dark: #6a1b9a; --c-peach-dark: #e64a19; --c-pink-dark: #ad1457; --c-blue-dark: #0277bd;
+
+             /* Tła Kart */
+            --card-bg-light: rgba(255, 255, 255, 0.7); --card-bg-dark: rgba(50, 50, 70, 0.7);
+            --card-soft-bg-light-1: rgba(255, 245, 245, 0.7); --card-soft-bg-light-2: rgba(245, 250, 255, 0.7);
+            --card-soft-bg-light-3: rgba(250, 245, 255, 0.7); --card-soft-bg-light-4: rgba(245, 255, 250, 0.7);
+            --card-soft-bg-dark-1: rgba(70, 50, 70, 0.7); --card-soft-bg-dark-2: rgba(50, 65, 70, 0.7);
+            --card-soft-bg-dark-3: rgba(70, 60, 50, 0.7); --card-soft-bg-dark-4: rgba(50, 70, 60, 0.7);
+
+            /* Cienie i Przejścia */
+            --shadow: 0 4px 15px rgba(0,0,0,0.05); --shadow-dark: 0 4px 15px rgba(0,0,0,0.2);
+            --transition: all 0.3s ease;
+
+            /* Kolor Fokus Dnia */
+             --focus-gradient-light: linear-gradient(135deg, #FFC3B8, #E2C9ED); --focus-gradient-dark: linear-gradient(135deg, #D98B7C, #A78CBF);
+             --focus-text-light: #4A2E4F; --focus-text-dark: #F5E9F8;
+
+            /* Wysokości */
+             --header-height: 65px; --nav-height: 70px;
+
+             /* NOWY: Kolor akcentu dla nadchodzących wizyt */
+             --upcoming-accent-light: var(--c-orange);
+             --upcoming-accent-dark: var(--c-orange-dark);
+         }
+
+        /* --- Podstawowe Style --- */
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-padding-top: var(--header-height); }
+        html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background-color: var(--bg-light); }
+        body { font-family: 'Poppins', sans-serif; color: var(--text-light); transition: background-color var(--transition), color var(--transition); display: flex; flex-direction: column; height: 100vh; position: relative; }
+        body::after { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: var(--noise-light); opacity: 0.1; pointer-events: none; z-index: -1; transition: background-image var(--transition), opacity var(--transition); }
+
+        /* --- Tryb Ciemny --- */
+        body.dark-mode { background-color: var(--bg-dark); color: var(--text-dark); }
+        body.dark-mode::after { background-image: var(--noise-dark); opacity: 0.08; }
+        body.dark-mode .card { background-color: var(--card-bg-dark); box-shadow: var(--shadow-dark); border-color: rgba(255,255,255,0.1); }
+        body.dark-mode .nav-bar { background-color: rgba(56, 56, 84, 0.9); border-top-color: #4a4a6a;}
+        body.dark-mode .nav-button.active { color: var(--c-mint); }
+        body.dark-mode .modal-content { background-color: #383854; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+
+        /* --- Nagłówek --- */
+        header { height: var(--header-height); padding-left: 1.5rem; padding-right: 1.5rem; display: flex; justify-content: space-between; align-items: center; width: 100%; flex-shrink: 0; transition: transform 0.3s ease-in-out; position: sticky; top: 0; background: inherit; z-index: 101; backdrop-filter: blur(8px); border-bottom: 1px solid rgba(0,0,0,0.03); }
+        body.dark-mode header { border-bottom-color: rgba(255,255,255,0.05); }
+        .app-title { font-weight: 700; font-size: 1.6rem; background: linear-gradient(45deg, var(--c-lavender), var(--c-peach), var(--c-mint)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .header-actions { display: flex; align-items: center; gap: 0.5rem; }
+        .header-actions button { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: inherit; padding: 0.3rem; }
+
+        /* --- Główna zawartość --- */
+        main { flex-grow: 1; overflow-y: auto; padding: 1rem 1.5rem var(--nav-height) 1.5rem; scroll-behavior: smooth; }
+        .page { display: none; animation: fadeIn 0.5s ease forwards; }
+        .page.active { display: block; }
+        
+        /* NOWE: Układ Pulpitu */
+        .current-date { font-size: 1rem; font-weight: 500; color: var(--c-peach); text-align: left; margin-bottom: 1rem; padding-left: 0.5rem;}
+        body.dark-mode .current-date { color: var(--c-mint); }
+        .top-row-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        @media (min-width: 900px) {
+            .top-row-grid { grid-template-columns: 2fr 1fr 1fr 1fr; }
+        }
+
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+
+        /* --- Karty --- */
+        .card { background: var(--card-bg-light); border-radius: 1rem; padding: 1rem; box-shadow: var(--shadow); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: var(--transition); border: 1px solid rgba(255,255,255,0.2); display: flex; flex-direction: column; overflow: hidden; min-height: 150px; }
+        .grid-container > .card:nth-child(4n+1) { background: var(--card-soft-bg-light-1); }
+        .grid-container > .card:nth-child(4n+2) { background: var(--card-soft-bg-light-2); }
+        .grid-container > .card:nth-child(4n+3) { background: var(--card-soft-bg-light-3); }
+        .grid-container > .card:nth-child(4n+4) { background: var(--card-soft-bg-light-4); }
+        body.dark-mode .grid-container > .card:nth-child(4n+1) { background: var(--card-soft-bg-dark-1); }
+        body.dark-mode .grid-container > .card:nth-child(4n+2) { background: var(--card-soft-bg-dark-2); }
+        body.dark-mode .grid-container > .card:nth-child(4n+3) { background: var(--card-soft-bg-dark-3); }
+        body.dark-mode .grid-container > .card:nth-child(4n+4) { background: var(--card-soft-bg-dark-4); }
+
+        .card.auto-height {}
+        .card-content { flex-grow: 1; overflow-y: auto; padding-right: 5px; margin-right: -5px; }
+        .card-content::-webkit-scrollbar { width: 5px; } .card-content::-webkit-scrollbar-track { background: transparent; } .card-content::-webkit-scrollbar-thumb { background-color: rgba(0,0,0,0.1); border-radius: 10px; }
+        body.dark-mode .card-content::-webkit-scrollbar-thumb { background-color: rgba(255,255,255,0.1); }
+        .card-title { font-weight: 600; margin: 0 0 1rem 0; display: flex; justify-content: space-between; align-items: center; font-size: 1em; flex-shrink: 0; }
+        .card p, .card .empty-state { font-size: 0.9em; }
+
+        /* --- KAFFEL: Fokus Dnia --- */
+        #focus-day-card { background: var(--focus-gradient-light); color: var(--focus-text-light); border: none; box-shadow: 0 6px 20px rgba(100, 50, 100, 0.15); }
+        body.dark-mode #focus-day-card { background: var(--focus-gradient-dark); color: var(--focus-text-dark); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); }
+         #focus-day-card .card-title { font-size: 1.2em; border-bottom: 1px solid rgba(74, 46, 79, 0.3); padding-bottom: 0.5rem; color: inherit; }
+         body.dark-mode #focus-day-card .card-title { border-bottom-color: rgba(245, 233, 248, 0.3); }
+         #focus-day-card h3 { margin: 1rem 0 0.3rem 0; font-size: 0.9em; font-weight: 600; opacity: 0.9; }
+          #focus-day-card p { font-size: 1em; margin: 0 0 0.8rem 0; font-weight: 400; }
+         #focus-day-card #start-task-suggestion { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed rgba(74, 46, 79, 0.2); }
+          body.dark-mode #focus-day-card #start-task-suggestion { border-top-color: rgba(245, 233, 248, 0.2); }
+         #focus-day-card #start-task-suggestion h3 { margin-top: 0; }
+        
+        /* NOWOŚĆ: Kafelek logistyki (wyjście po dzieci) */
+        #logistics-card .card-content {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--c-orange); /* Domyślny kolor */
+        }
+        body.dark-mode #logistics-card .card-content {
+            color: var(--c-orange);
+        }
+        #logistics-card .card-content[data-time-calculated="true"] {
+            color: var(--c-red); /* Kolor, gdy czas jest obliczony */
+        }
+        body.dark-mode #logistics-card .card-content[data-time-calculated="true"] {
+            color: var(--c-red-dark);
+        }
+        #logistics-card .card-content[data-time-calculated="false"] {
+             font-size: 1.5rem; /* Mniejsza czcionka dla '--:--' */
+             opacity: 0.7;
+        }
+
+
+        /* --- Dolna Nawigacja --- */
+        .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height); background-color: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; justify-content: space-around; align-items: stretch; border-top: 1px solid rgba(0,0,0,0.05); z-index: 100; transition: transform 0.3s ease-in-out; }
+        body.dark-mode .nav-bar { background-color: rgba(56, 56, 84, 0.9); border-top-color: #4a4a6a;}
+        .nav-button { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #888; font-size: 0.7rem; transition: color 0.3s ease; flex-grow: 1; text-align: center; height: 100%; padding: 5px 0; }
+        .nav-button .icon { font-size: 1.4rem; margin-bottom: 2px;}
+        .nav-button.active { color: var(--c-peach); } .nav-button:hover { color: var(--c-lavender); }
+        body.dark-mode .nav-button.active { color: var(--c-mint); } body.dark-mode .nav-button:hover { color: var(--c-lavender); }
+
+        /* --- Modale --- */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; }
+        .modal.visible { opacity: 1; visibility: visible; }
+        .modal-content { background: white; padding: 1.5rem; border-radius: 1rem; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; transform: scale(0.9); transition: transform 0.3s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        body.dark-mode .modal-content { background-color: #383854; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .modal.visible .modal-content { transform: scale(1); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .modal-title { margin: 0; font-size: 1.3rem; }
+        .close-modal { background: none; border: none; font-size: 1.8rem; cursor: pointer; padding: 0; line-height: 1; color: inherit;}
+
+        /* --- Formularze --- */
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500;}
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 0.5rem; font-family: inherit; font-size: 0.9rem; }
+        body.dark-mode .form-group input, body.dark-mode .form-group select, body.dark-mode .form-group textarea { background-color: #4a4a6a; border-color: #5a5a7a; color: var(--text-dark); }
+         body.dark-mode .form-group input::placeholder, body.dark-mode .form-group textarea::placeholder { color: #aaa; }
+        .form-actions { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem; }
+        .form-actions button { background: none; border: none; font-size: 2rem; cursor: pointer; }
+         .form-actions button[type="submit"] { color: var(--c-green); } .form-actions button[type="button"] { color: var(--c-red); }
+        .checkbox-group { display: flex; align-items: center; gap: 0.5rem; } .checkbox-group label { margin-bottom: 0; }
+
+        /* --- Macierz Eisenhowera --- */
+        #eisenhower-matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; min-height: 500px; }
+        .quadrant { border-radius: 1rem; padding: 1rem; border: 2px dashed rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+        body.dark-mode .quadrant { border-color: rgba(255,255,255,0.1); }
+        .quadrant-title { font-weight: 600; margin: 0 0 1rem 0; flex-shrink: 0; }
+        .task-list { flex-grow: 1; overflow-y: auto; padding-right: 5px; }
+        .task-list::-webkit-scrollbar { width: 5px; } .task-list::-webkit-scrollbar-track { background: transparent; } .task-list::-webkit-scrollbar-thumb { background-color: rgba(0,0,0,0.1); border-radius: 10px; }
+        body.dark-mode .task-list::-webkit-scrollbar-thumb { background-color: rgba(255,255,255,0.1); }
+        #q1 { background-color: rgba(255, 138, 128, 0.2); border-color: var(--c-red); } #q2 { background-color: rgba(255, 202, 128, 0.2); border-color: var(--c-orange); } #q3 { background-color: rgba(255, 215, 0, 0.2); border-color: var(--c-yellow); } #q4 { background-color: rgba(200, 230, 201, 0.2); border-color: var(--c-green); }
+        body.dark-mode #q1 { background-color: rgba(198, 40, 40, 0.2); border-color: var(--c-red-dark);} body.dark-mode #q2 { background-color: rgba(251, 140, 0, 0.2); border-color: #FB8C00;} body.dark-mode #q3 { background-color: rgba(249, 168, 37, 0.2); border-color: var(--c-yellow-dark);} body.dark-mode #q4 { background-color: rgba(46, 125, 50, 0.2); border-color: var(--c-green-dark);}
+        .task { background: var(--card-bg-light); padding: 0.8rem; border-radius: 0.5rem; margin-bottom: 0.5rem; cursor: grab; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: flex-start; transition: opacity 0.2s ease; }
+        body.dark-mode .task { background-color: var(--card-bg-dark); }
+        .task.completed > .task-main-content label span { text-decoration: line-through; opacity: 0.6; }
+        .task-main-content { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .task-progress { width: 100%; margin-top: 0.5rem; height: 8px; border-radius: 4px; appearance: none; }
+        .task-progress::-webkit-progress-bar { background-color: rgba(0,0,0,0.1); border-radius: 4px; } .task-progress::-webkit-progress-value { background-color: var(--c-green); border-radius: 4px; transition: width 0.3s ease;}
+        body.dark-mode .task-progress::-webkit-progress-bar { background-color: rgba(255,255,255,0.1); } body.dark-mode .task-progress::-webkit-progress-value { background-color: var(--c-mint); }
+        .task.delegated { opacity: 0.8; border-left: 4px solid var(--c-blue); }
+        .task.dragging { opacity: 0.3; }
+        .task-actions button { background: none; border: none; cursor: pointer; opacity: 0.5; font-size: 1rem; padding: 0.2rem;}
+         .task-timer-btn { font-size: 0.8rem !important; padding: 0.2rem 0.4rem !important; border: 1px solid currentColor; border-radius: 4px; line-height: 1; margin-left: 5px;}
+         .task-timer-btn.active { background-color: var(--c-red); color: white; border-color: var(--c-red); }
+         body.dark-mode .task-timer-btn.active { background-color: var(--c-red-dark); border-color: var(--c-red-dark);}
+         .task-time-spent { font-size: 0.7em; opacity: 0.6; margin-left: auto; padding-right: 5px;}
+        .task-actions button:hover { opacity: 1; }
+        .task-date { font-size: 0.8em; opacity: 0.7; margin-top: 0.2rem; }
+
+        /* --- Płatności --- */
+        #payments-list .payment-item { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        body.dark-mode #payments-list .payment-item { border-bottom-color: rgba(255,255,255,0.1); }
+        .payment-status { display: inline-block; padding: 0.3em 0.8em; border-radius: 1em; font-size: 0.8em; font-weight: 600; color: #fff; margin-left: 10px; }
+        .status-paid { background-color: var(--c-green-dark); } .status-overdue { background-color: var(--c-red-dark); }
+        .status-approaching { background-color: var(--c-yellow-dark); color: #333;} .status-pending { background-color: #90a4ae; }
+
+        /* --- ZDROWIE (Przeprojektowane) --- */
+         #health-list-container { display: flex; flex-direction: column; gap: 1rem; }
+         .health-section-title { font-size: 1.2rem; font-weight: 600; margin: 1.5rem 0 0.5rem 0; padding-bottom: 0.5rem; border-bottom: 2px solid var(--c-peach); color: var(--c-peach); }
+         .health-section-title:first-of-type { margin-top: 0; }
+         body.dark-mode .health-section-title { border-bottom-color: var(--c-mint); color: var(--c-mint); }
+         .health-item { background: rgba(0,0,0,0.02); border-radius: 0.75rem; padding: 1rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; transition: var(--transition); position: relative; }
+         body.dark-mode .health-item { background: rgba(255,255,255,0.05); }
+         /* Styl dla nadchodzących wizyt */
+         .health-item.upcoming { border-left: 5px solid var(--upcoming-accent-light); }
+         body.dark-mode .health-item.upcoming { border-left-color: var(--upcoming-accent-dark); }
+         .health-item.next-appointment { /* Najbliższa wizyta - mocniejszy akcent */ box-shadow: 0 0 15px var(--upcoming-accent-light); border-left-width: 8px; font-weight: 600; }
+         body.dark-mode .health-item.next-appointment { box-shadow: 0 0 15px var(--upcoming-accent-dark); }
+         .health-content { flex-grow: 1; }
+         .health-item .appointment-details { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; padding-bottom: 0.75rem; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(0,0,0,0.05); }
+         body.dark-mode .health-item .appointment-details { border-bottom-color: rgba(255,255,255,0.1); }
+         .health-item .appointment-info { font-size: 1.1em; } /* Zwiększona czcionka */
+         .health-item.upcoming .appointment-info::before { content: "📅 "; /* Ikona kalendarza */ font-size: 1.1em; margin-right: 5px; color: var(--upcoming-accent-light); }
+         body.dark-mode .health-item.upcoming .appointment-info::before { color: var(--upcoming-accent-dark); }
+         .health-item .mood-details { font-weight: 500; margin-top: 0.5rem; }
+         .health-item .health-notes { font-size: 0.9em; color: #666; margin-top: 0.5rem; white-space: pre-wrap; word-break: break-word; }
+         body.dark-mode .health-item .health-notes { color: #ccc; }
+         .person-label { display: inline-block; padding: 0.3em 0.8em; border-radius: 1em; font-size: 0.8em; font-weight: 600; }
+         .person-Zosia { background-color: #f8bbd0; color: #5c2334; } .person-Tymek { background-color: #b3e5fc; color: #013a5c; }
+         .person-Karolina { background-color: #e1bee7; color: #3d2247; } .person-Tomek { background-color: #c8e6c9; color: #254a26; }
+
+
+        .btn { background: var(--c-peach); color: var(--text-light); border: none; padding: 0.8rem 1.5rem; border-radius: 2rem; cursor: pointer; font-weight: 600; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: relative; overflow: hidden; }
+         body.dark-mode .btn { background-color: var(--c-mint); color: var(--bg-dark); }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+        .btn:active { transform: translateY(0px); box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+        .btn.small { font-size: 0.7rem; padding: 0.4rem 0.8rem; }
+        .add-btn-fixed { position: fixed; bottom: calc(var(--nav-height) + 10px); right: 20px; z-index: 99; border-radius: 50%; width: 50px; height: 50px; font-size: 1.8rem; line-height: 50px; text-align: center; padding: 0; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+         body.dark-mode .add-btn-fixed { background-color: var(--c-mint); color: var(--bg-dark); }
+        
+        /* ZMIENIONE: Układ Planu Dnia - z pionowego na siatkę */
+        #daily-plan-page {
+            /* display: flex; flex-direction: column; - Stare */
+            display: grid; /* Nowe */
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); /* Nowe - kolumny obok siebie, zawijające się */
+            gap: 1rem;
+            align-items: start; /* Dopasuj karty do góry */
+        }
+        
+        .daily-plan-section h3 { font-size: 1.2rem; color: var(--c-peach); padding-bottom: 0.5rem; border-bottom: 2px solid var(--c-peach); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .daily-plan-section h3::before { font-size: 1.2em; margin-right: 0.5rem; }
+        #daily-plan-page .card:nth-of-type(1) h3::before { content: "💧"; }
+        #daily-plan-page .card:nth-of-type(2) h3::before { content: "💊"; }
+        #daily-plan-page .card:nth-of-type(3) h3::before { content: "🍴"; }
+        #daily-plan-page .card:nth-of-type(4) h3::before { content: "🎓"; }
+        body.dark-mode .daily-plan-section h3 { color: var(--c-mint); border-bottom-color: var(--c-mint); }
+        
+        /* ZMIENIONE: Style Posiłków */
+        .meal-suggestion { padding: 0.75rem; background: rgba(0,0,0,0.02); border-radius: 0.5rem; margin-bottom: 0.75rem; }
+        body.dark-mode .meal-suggestion { background: rgba(255,255,255,0.05); }
+        .meal-suggestion:last-child { margin-bottom: 0; }
+        .meal-suggestion h4 { margin: 0 0 0.25rem 0; color: var(--c-peach); font-size: 1em; }
+        body.dark-mode .meal-suggestion h4 { color: var(--c-mint); }
+
+        #water-tracker-container { text-align: center; } #water-goal { font-size: 0.9em; opacity: 0.8; margin-bottom: 1rem; }
+        #water-progress { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; font-size: 2rem; margin-bottom: 1rem; }
+        .water-glass { cursor: pointer; opacity: 0.3; transition: var(--transition); } .water-glass.filled { opacity: 1; color: var(--c-blue); transform: scale(1.1); }
+        #water-summary { font-weight: 600; }
+        #meds-tracker-container .meds-item { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem; background: rgba(0,0,0,0.02); border-radius: 0.5rem; margin-bottom: 0.5rem; }
+        body.dark-mode #meds-tracker-container .meds-item { background: rgba(255,255,255,0.05); }
+        #meds-tracker-container .meds-item.completed label { text-decoration: line-through; opacity: 0.6; }
+        #meds-tracker-container label { flex-grow: 1; margin-left: 0.5rem; cursor: pointer;}
+        #meds-tracker-container label::before { font-size: 1.1em; margin-right: 0.5rem; vertical-align: middle; }
+        #meds-morning-label::before { content: "☀️"; } #meds-evening-label::before { content: "🌙"; }
+        
+        /* ZMIENIONE: Kontener planu lekcji (nadal grid, ale wewnątrz karty) */
+        #lesson-plan-container { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
+            gap: 1rem; 
+        }
+        
+        .lesson-day-card { background: rgba(0,0,0,0.02); border-radius: 0.5rem; padding: 1rem; }
+        body.dark-mode .lesson-day-card { background: rgba(255,255,255,0.05); }
+        .lesson-day-card h4 { margin-top: 0; }
+        .lesson-day-card textarea { width: 100%; min-height: 80px; border: none; background: transparent; font-family: inherit; resize: vertical; font-size: 0.9em; padding: 0; }
+        body.dark-mode .lesson-day-card textarea { color: var(--text-dark); }
+         body.dark-mode .lesson-day-card textarea::placeholder { color: #aaa; }
+
+        /* NOWE: Style dla logistyki i planu lekcji */
+        #logistics-settings {
+            display: flex; gap: 1rem; flex-wrap: wrap;
+            padding: 0.75rem; background: rgba(0,0,0,0.02);
+            border-radius: 0.5rem; margin-bottom: 1rem;
+        }
+        body.dark-mode #logistics-settings { background: rgba(255,255,255,0.05); }
+        .logistics-group { flex: 1 1 150px; }
+        .logistics-group label { font-size: 0.8em; font-weight: 600; display: block; margin-bottom: 0.25rem;}
+        .logistics-group input { 
+            width: 100%; padding: 0.5rem; font-size: 0.9em; 
+            border: 1px solid #ddd; border-radius: 0.25rem;
+            background: rgba(255,255,255,0.5);
+        }
+        body.dark-mode .logistics-group input {
+            background: #4a4a6a; border-color: #5a5a7a; color: var(--text-dark);
+        }
+        
+        .lesson-day-card .lesson-times {
+            margin-top: 1rem; display: grid;
+            grid-template-columns: auto 1fr; gap: 0.5rem;
+            align-items: center; font-size: 0.9em;
+        }
+        .lesson-day-card .lesson-times label { font-weight: 500; font-size: 0.9em;}
+        .lesson-day-card .lesson-times input[type="time"] {
+            padding: 0.3rem; border: 1px solid #ddd; border-radius: 0.25rem;
+            background: rgba(255,255,255,0.5); font-family: inherit;
+        }
+        body.dark-mode .lesson-day-card .lesson-times input[type="time"] {
+            background: #4a4a6a; border-color: #5a5a7a; color: inherit;
+            color-scheme: dark; /* Poprawia wygląd inputa time w dark mode */
+        }
+        .lesson-day-card h5 { margin: 0.75rem 0 0.25rem 0; font-size: 0.9em; color: var(--c-peach); font-weight: 600; }
+        body.dark-mode .lesson-day-card h5 { color: var(--c-mint); }
+
+
+        /* --- Notatnik --- */
+        #notebook-container { position: relative; }
+        #notebook-area { width: 100%; height: 70vh; border-radius: 0.5rem; border: 1px solid #ddd; padding: 1rem; font-family: inherit; font-size: 1rem; resize: vertical; margin-bottom: 1rem; }
+         body.dark-mode #notebook-area { background-color: #4a4a6a; border-color: #5a5a7a; color: var(--text-dark);}
+        #notebook-tidy-btn { position: absolute; top: 10px; right: 10px; z-index: 1; }
+
+        /* Biblioteka Inspiracji */
+        #inspirations-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+        .inspiration-card { background: var(--card-bg-light); border-radius: 1rem; box-shadow: var(--shadow); overflow: hidden; position: relative; display: flex; flex-direction: column; }
+         body.dark-mode .inspiration-card { background-color: var(--card-bg-dark); }
+        .inspiration-card a { display: block; }
+        .inspiration-card img { width: 100%; height: 150px; object-fit: cover; display: block; background-color: #eee; border-bottom: 1px solid rgba(0,0,0,0.05); }
+         body.dark-mode .inspiration-card img { background-color: #444; border-bottom-color: rgba(255,255,255,0.1); }
+        .inspiration-content { padding: 1rem; flex-grow: 1; }
+        .inspiration-content h4 { margin: 0 0 0.5rem 0; font-size: 1.1em; }
+        .inspiration-content p { font-size: 0.9em; margin: 0; word-break: break-word; }
+        .inspiration-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 0.5rem; }
+         .inspiration-add-task-btn { font-size: 1rem !important; }
+        .inspiration-actions button { background: rgba(0,0,0,0.5); color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 0.8rem; line-height: 30px; text-align: center; padding: 0; transition: background-color 0.2s ease; }
+         .inspiration-actions button:hover { background-color: rgba(0,0,0,0.7); }
+
+
+        /* --- Tryb Zen & Pusty Stan --- */
+        body.zen-mode header { transform: translateY(calc(-1 * var(--header-height) - 10px)); }
+        body.zen-mode .nav-bar { transform: translateY(var(--nav-height)); }
+        body.zen-mode main { padding-bottom: 1.5rem; }
+        #exit-zen-btn { position: fixed; bottom: 20px; right: 20px; background: var(--c-peach); color: white; border: none; border-radius: 50%; width: 50px; height: 50px; font-size: 1.5rem; cursor: pointer; z-index: 1100; display: none; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+         body.dark-mode #exit-zen-btn { background-color: var(--c-mint); color: var(--bg-dark); }
+        body.zen-mode #exit-zen-btn { display: block; }
+        .empty-state { text-align: center; padding: 1rem; opacity: 0.7; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 0.9em; }
+        .empty-state-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+        /* --- Animacje --- */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes tada { from { transform: scale3d(1, 1, 1); } 10%, 20% { transform: scale3d(.9, .9, .9) rotate3d(0, 0, 1, -3deg); } 30%, 50%, 70%, 90% { transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, 3deg); } 40%, 60%, 80% { transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, -3deg); } to { transform: scale3d(1, 1, 1); } }
+        .task.completed-animation { animation: tada 0.8s; }
+
+        /* --- Pasek Progresu Dziennego --- */
+        #daily-progress-container { margin-bottom: 1rem; }
+        #daily-progress-bar { width: 100%; background-color: rgba(0,0,0,0.05); border-radius: 1rem; height: 1.5rem; overflow: hidden; position: relative; }
+         body.dark-mode #daily-progress-bar { background-color: rgba(255,255,255,0.1); }
+        #daily-progress-fill { height: 100%; background: linear-gradient(90deg, var(--c-mint), var(--c-green)); border-radius: 1rem; transition: width 0.5s ease; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.8em; color: var(--text-light); }
+         body.dark-mode #daily-progress-fill { background: linear-gradient(90deg, var(--c-peach), var(--c-lavender)); color: var(--text-dark); }
+         #daily-progress-fill[style*="width: 0%"] { color: #888; }
+         body.dark-mode #daily-progress-fill[style*="width: 0%"] { color: #aaa; }
+
+        #focus-sounds { margin-top: 1.5rem; display: flex; justify-content: center; gap: 1rem; }
+        #focus-sounds button { font-size: 2rem; transition: all 0.3s; opacity: 0.5; }
+        #focus-sounds button.active { opacity: 1; transform: scale(1.1); }
+
+        /* --- Responsywność --- */
+        @media (max-width: 768px) {
+             .app-title { font-size: 1.5rem; }
+             main { padding: 1rem 1rem var(--nav-height) 1rem; }
+             #eisenhower-matrix { grid-template-columns: 1fr; min-height: auto; }
+             .nav-button .label { display: none; }
+              .grid-container { grid-template-columns: 1fr; }
+              .card {}
+              .modal-content { width: 95%; padding: 1rem;}
+              #focus-timer { font-size: 4rem; }
+              .nav-bar { height: 60px; --nav-height: 60px;}
+              .add-btn-fixed { bottom: calc(var(--nav-height) + 15px); width: 45px; height: 45px; font-size: 1.6rem; line-height: 45px;}
+              header { height: 60px; --header-height: 60px; }
+         }
+         @media (min-width: 1024px) {
+              .grid-container { grid-template-columns: repeat(3, 1fr); }
+              /* NOWE: Układ Planu Dnia na dużych ekranach */
+              #daily-plan-page {
+                  /* Na dużych ekranach, pozwólmy planowi lekcji być szerszym */
+                  grid-template-columns: repeat(3, 1fr); /* 3 kolumny */
+              }
+              #lesson-plan-card {
+                  grid-column: span 3; /* Plan lekcji zajmuje 3 kolumny */
+              }
+         }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 class="app-title">Weź się do roboty</h1>
+        <div class="header-actions">
+             <button id="quick-note-btn" title="Szybka Notatka">📝</button>
+            <button id="zen-mode-btn" title="Tryb Zen">👁️</button>
+            <button id="focus-btn" title="Tryb Skupienia">🎯</button>
+            <button id="theme-toggle" title="Zmień motyw">🌙</button>
+            <button id="sync-button" title="Synchronizuj">🔄</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="pulpit" class="page active">
+            <div class="card-title">
+                <h2>Witaj, Karolka!</h2>
+                <button id="weekly-review-btn" class="btn">Review Tygodnia</button>
+            </div>
+
+            <div id="current-date-display" class="current-date"></div>
+
+            <div id="daily-progress-container">
+                <div id="daily-progress-bar">
+                    <div id="daily-progress-fill" style="width: 0%;">0%</div>
+                </div>
+            </div>
+
+            <div class="top-row-grid">
+                <div class="card" id="focus-day-card">
+                    <h2 class="card-title">⭐ Fokus Dnia</h2>
+                    <div id="focus-day-content" class="card-content"></div>
+                </div>
+                <div class="card auto-height" id="payments-card">
+                    <h2 class="card-title">⏰ Pilne płatności</h2>
+                    <div id="urgent-payments" class="card-content"></div>
+                </div>
+                <div class="card auto-height" id="health-card">
+                    <h2 class="card-title">🩺 Nadchodzące wizyty</h2>
+                    <div id="upcoming-appointments" class="card-content"></div>
+                </div>
+                <!-- ZMIENIONE: Ten kafelek będzie teraz dynamicznie aktualizowany -->
+                <div class="card auto-height" id="logistics-card">
+                    <h2 class="card-title">🏫 Wyjście po dzieci</h2>
+                    <div class="card-content" data-time-calculated="false">
+                        --:--
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-container">
+                <div class="card" id="ux-challenge-card">
+                    <h2 class="card-title">🎨 Wyzwanie UX/UI</h2>
+                    <div class="card-content"> <p id="ux-challenge-content"></p> </div>
+                </div>
+                <div class="card" id="joke-card">
+                    <!-- ZMIENIONE: Tytuł i przycisk odświeżania -->
+                    <h2 class="card-title">😂 Żart Dnia</h2>
+                    <div class="card-content">
+                        <div class="empty-state">
+                            <p id="joke-content" style="font-size: 1em; font-weight: 500;"></p>
+                            <button id="generate-joke-btn" class="btn small" style="margin-top: 1rem;">Następny!</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card auto-height" id="daily-reflection-card">
+                    <h2 class="card-title">💖 Szybka Refleksja</h2>
+                    <div class="card-content">
+                        <div class="form-group">
+                            <label for="reflection-grateful">Za co jesteś dziś wdzięczna?</label>
+                            <input type="text" id="reflection-grateful" placeholder="...">
+                        </div>
+                        <div class="form-group">
+                             <label for="reflection-success">Jeden mały sukces dnia:</label>
+                             <input type="text" id="reflection-success" placeholder="...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="zadania" class="page">
+             <div class="card-title" style="padding-bottom: 1rem;">
+                <h2>Macierz Zadań</h2>
+                <button id="brain-buddy-btn" class="btn">Brain Buddy 🧠</button>
+            </div>
+            <div id="eisenhower-matrix">
+                <div class="quadrant" id="q1" data-quadrant="1"><h3 class="quadrant-title">🔴 Pilne i Ważne</h3><div class="task-list"></div></div>
+                <div class="quadrant" id="q2" data-quadrant="2"><h3 class="quadrant-title">🟠 Ważne, niepilne</h3><div class="task-list"></div></div>
+                <div class="quadrant" id="q3" data-quadrant="3"><h3 class="quadrant-title">🟡 Pilne, nieważne</h3><div class="task-list"></div></div>
+                <div class="quadrant" id="q4" data-quadrant="4"><h3 class="quadrant-title">⚪ Ani pilne, ani ważne</h3><div class="task-list"></div></div>
+            </div>
+            <button id="add-task-btn" class="btn add-btn-fixed">+</button>
+        </section>
+
+        <section id="platnosci" class="page">
+             <div class="card auto-height">
+                   <h2 class="card-title">Twoje płatności</h2>
+                   <div id="payments-list" class="card-content"></div>
+             </div>
+            <button id="add-payment-btn" class="btn add-btn-fixed">+</button>
+        </section>
+
+        <section id="zdrowie" class="page">
+             <div class="card auto-height">
+                   <h2 class="card-title">Monitor Zdrowia</h2>
+                   <div id="health-list-container" class="card-content"></div>
+             </div>
+            <button id="add-health-btn" class="btn add-btn-fixed">+</button>
+        </section>
+
+        <!-- ZMIENIONE: Układ tej strony jest teraz siatką (patrz CSS) -->
+        <section id="plan-dnia" class="page">
+             <div id="daily-plan-page">
+                 <div class="card auto-height"><div class="daily-plan-section"><h3>Nawodnienie</h3><div id="water-tracker-container"><p id="water-goal">Cel: 2.0 L</p><div id="water-progress"></div><p id="water-summary">Wypito: 0.0 L</p></div></div></div>
+                 <div class="card auto-height"><div class="daily-plan-section"><h3>Leki</h3><div id="meds-tracker-container"></div></div></div>
+                 <div class="card auto-height"><div class="daily-plan-section"><h3><span>Zdrowe Menu</span><button id="generate-menu-btn" class="btn small">Nowe menu 🎲</button></h3><div id="meals-container" class="card-content"></div></div></div>
+                 
+                 <!-- ZMIENIONE: Ta karta zawiera teraz ustawienia i plan lekcji -->
+                 <div class="card auto-height" id="lesson-plan-card">
+                    <div class="daily-plan-section">
+                        <h3>Plan Lekcji Dzieci</h3>
+                        <!-- Kontener na plan lekcji (zostanie wypełniony przez JS) -->
+                        <div id="lesson-plan-container" class="card-content"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="inspiracje" class="page">
+              <h2 class="card-title" style="padding-bottom: 1rem;">🎨 Biblioteka Inspiracji</h2>
+            <div id="inspirations-grid"></div>
+            <button id="add-inspiration-btn" class="btn add-btn-fixed">+</button>
+        </section>
+
+        <section id="notatnik" class="page">
+             <div class="card auto-height">
+                <h2 class="card-title">📝 Notatnik</h2>
+                   <div class="card-content">
+                    <div id="notebook-container" style="position: relative;">
+                        <textarea id="notebook-area" placeholder="Twoje myśli, pomysły, zadania..."></textarea>
+                        <button id="notebook-tidy-btn" class="btn small" title="Zrób z tym porządek!">🪄 Porządkuj</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <nav class="nav-bar">
+        <button class="nav-button active" data-page="pulpit"><span class="icon">🏠</span><span class="label">Pulpit</span></button>
+        <button class="nav-button" data-page="zadania"><span class="icon">✅</span><span class="label">Zadania</span></button>
+        <button class="nav-button" data-page="platnosci"><span class="icon">💰</span><span class="label">Płatności</span></button>
+        <button class="nav-button" data-page="zdrowie"><span class="icon">❤️</span><span class="label">Zdrowie</span></button>
+        <button class="nav-button" data-page="plan-dnia"><span class="icon">📅</span><span class="label">Plan Dnia</span></button>
+        <button class="nav-button" data-page="inspiracje"><span class="icon">🎨</span><span class="label">Inspiracje</span></button>
+        <button class="nav-button" data-page="notatnik"><span class="icon">📝</span><span class="label">Notatnik</span></button>
+    </nav>
+
+    <button id="exit-zen-btn" title="Wyjdź z Trybu Zen">👁️</button>
+
+    <div id="task-modal" class="modal"><div class="modal-content"><div class="modal-header"><h3 class="modal-title" id="task-modal-title">Nowe zadanie</h3><button class="close-modal">&times;</button></div><form id="task-form"><input type="hidden" id="task-id"><div class="form-group"><label for="task-name">Nazwa zadania</label><input type="text" id="task-name" required></div><div class="form-group"><label for="task-subtasks">Małe kroczki (jeden na linię)</label><textarea id="task-subtasks" rows="3"></textarea></div><div class="form-group"><label for="task-date">Termin</label><input type="date" id="task-date"></div><div class="form-group"><label for="task-quadrant">Kwadrant</label><select id="task-quadrant"><option value="1">🔴 Pilne i Ważne</option><option value="2">🟠 Ważne, niepilne</option><option value="3">🟡 Pilne, nieważne</option><option value="4">⚪ Ani pilne, ani ważne</option></select></div><div class="form-group checkbox-group"><input type="checkbox" id="task-delegated"><label for="task-delegated">Zadanie do delegowania</label></div><div class="form-actions"><button type="button" id="delete-task-btn" style="display: none;">🗑️</button><button type="submit">🩷</button></div></form></div></div>
+    <div id="payment-modal" class="modal"><div class="modal-content"><div class="modal-header"><h3 class="modal-title">Nowa płatność</h3><button class="close-modal">&times;</button></div><form id="payment-form"><input type="hidden" id="payment-id"><div class="form-group"><label for="payment-name">Dostawca / Nazwa</label><input type="text" id="payment-name" required></div><div class="form-group"><label for="payment-amount">Kwota</label><input type="number" id="payment-amount" required step="0.01"></div><div class="form-group"><label for="payment-date">Termin</label><input type="date" id="payment-date" required></div><div class="form-group"><label for="payment-status">Status</label><select id="payment-status"><option value="unpaid">Do zapłaty</option><option value="paid">Opłacona</option></select></div><div class="form-actions"><button type="button" id="delete-payment-btn" style="display: none;">🗑️</button><button type="submit">🩷</button></div></form></div></div>
+    <div id="health-modal" class="modal"><div class="modal-content"><div class="modal-header"><h3 class="modal-title">Nowy wpis zdrowotny</h3><button class="close-modal">&times;</button></div><form id="health-form"><input type="hidden" id="health-id"><div class="form-group"><label for="health-date">Data wizyty</label><input type="date" id="health-date" required></div><div class="form-group"><label for="health-time">Godzina</label><input type="time" id="health-time"></div><div class="form-group"><label for="health-mood">Nastrój (1-5)</label><input type="number" id="health-mood" min="1" max="5" value="3" required></div><div class="form-group"><label for="health-person">Dla kogo wizyta?</label><select id="health-person"><option value="Karolina">Karolina</option><option value="Tomek">Tomek</option><option value="Zosia">Zosia</option><option value="Tymek">Tymek</option></select></div><div class="form-group"><label for="health-appointment">Opis wizyty</label><input type="text" id="health-appointment"></div><div class="form-group"><label for="health-notes">Notatki</label><textarea id="health-notes" rows="3"></textarea></div><div class="form-actions"><button type="button" id="delete-health-btn" style="display: none;">🗑️</button><button type="submit">🩷</button></div></form></div></div>
+    <div id="inspiration-modal" class="modal"><div class="modal-content"><div class="modal-header"><h3 class="modal-title">Nowa inspiracja</h3><button class="close-modal">&times;</button></div><form id="inspiration-form"><input type="hidden" id="inspiration-id"><div class="form-group"><label for="inspiration-title">Tytuł</label><input type="text" id="inspiration-title" required></div><div class="form-group"><label for="inspiration-url">Link (URL)</label><input type="url" id="inspiration-url" required placeholder="https://..."></div><div class="form-group"><label for="inspiration-image">Link do obrazka (opcjonalnie)</label><input type="url" id="inspiration-image" placeholder="https://..."></div><div class="form-group"><label for="inspiration-notes">Notatki</label><textarea id="inspiration-notes" rows="3"></textarea></div><div class="form-actions"><button type="button" id="delete-inspiration-btn" style="display: none;">🗑️</button><button type="submit">🩷</button></div></form></div></div>
+    <div id="sync-modal" class="modal"><div class="modal-content"><div class="modal-header"><h3 class="modal-title">Synchronizacja</h3><button class="close-modal">&times;</button></div><p>Użyj poniższych opcji, aby zapisać lub wczytać swoje dane.</p><button id="export-json-btn" class="btn">Eksportuj Kopię</button><input type="file" id="import-json-input" style="display: none;"><button id="import-json-btn" class="btn">Importuj Kopię</button></div></div>
+    <div id="alert-modal" class="modal"><div class="modal-content"><div class="modal-header"><h3 class="modal-title" id="alert-title">Powiadomienie</h3><button class="close-modal">&times;</button></div><p id="alert-message"></p></div></div>
+    <div id="focus-modal" class="modal"><div class="modal-content"><h3 class="modal-title">Czas na skupienie!</h3><div id="focus-timer">25:00</div><div class="form-actions" style="justify-content: center;"><button id="focus-start-stop" class="btn">Start</button><button id="focus-close" class="btn">Zamknij</button></div><div id="focus-sounds"><button data-sound="rain">🌧️</button><button data-sound="cafe">☕</button><button data-sound="noise">〰️</button></div></div></div>
+    <div id="weekly-review-modal" class="modal"><div class="modal-content"><div class="modal-header"><h3 class="modal-title">📝 Podsumowanie Tygodnia</h3><button class="close-modal">&times;</button></div><div id="weekly-review-content"></div></div></div>
+     <div id="tidy-confirm-modal" class="modal">
+          <div class="modal-content">
+               <div class="modal-header">
+                    <h3 class="modal-title">Potwierdzenie</h3>
+                    <button class="close-modal">&times;</button>
+               </div>
+               <p id="tidy-confirm-message"></p>
+               <div class="form-actions">
+                    <button id="tidy-cancel-btn" class="btn small" style="background-color: var(--c-red);">Anuluj</button>
+                    <button id="tidy-confirm-btn" class="btn small" style="background-color: var(--c-green);">Potwierdź</button>
+               </div>
+          </div>
+     </div>
+
+
+    <audio id="audio-toggle" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_15cba239d2.mp3" preload="auto"></audio>
+    <audio id="audio-start" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_291136b604.mp3" preload="auto"></audio>
+    <audio id="audio-end" src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_5140f6f2c7.mp3" preload="auto"></audio>
+    <audio id="audio-rain" loop src="https://cdn.pixabay.com/download/audio/2022/10/16/audio_44943b519a.mp3" preload="auto"></audio>
+    <audio id="audio-cafe" loop src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_15b8288d23.mp3" preload="auto"></audio>
+    <audio id="audio-noise" loop src="https://cdn.pixabay.com/download/audio/2022/03/21/audio_a128290333.mp3" preload="auto"></audio>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // =================================================================================
+        // == Prosta Baza Danych (Data Store) ==
+        // =================================================================================
+        const dataStore = {
+            tasks: [], ideas: [],
+            menuItems: {
+                 breakfast: ["Owsianka z owocami i orzechami", "Jajecznica ze szczypiorkiem i pomidorem", "Tosty z awokado i jajkiem", "Serek wiejski z warzywami", "Kanapki z hummusem i ogórkiem", "Placki bananowe z jogurtem"],
+                 lunch: ["Pierś z kurczaka z kaszą gryczaną i surówką", "Dorsz pieczony z ziemniakami i brokułami", "Zupa krem z pomidorów z grzankami", "Sałatka z ciecierzycą, fetą i warzywami", "Leczo warzywne z ryżem", "Makaron pełnoziarnisty z sosem bolońskim (z soczewicy)"],
+                 dinner: ["Sałatka z grillowanym tofu i warzywami", "Pełnoziarniste wrapy z indykiem i sałatą", "Zupa jarzynowa", "Omlet z warzywami", "Kanapki z pastą rybną", "Pieczone bataty z jogurtem"]
+            },
+            // ZMIENIONO: Lista żartów na bardziej ogólne
+            jokes: [
+                "Co robi 9 w kinie? Czeka na 10.",
+                "Dlaczego ryby słabo grają w tenisa? Bo boją się siatki.",
+                "Jaka jest ulubiona zabawa chirurga? Ciuciubabka.",
+                "Co mówi Japończyk widząc pustą kartkę? 'Nic nie kumam.'",
+                "Idzie programista do sklepu i mówi: 'Poproszę chleb, a jak będą jajka, to 10.' Wrócił z 10 chlebami.",
+                "Jak się nazywa pszczoła, która mieszka w USA? USB.",
+                "Dlaczego w wojsku nie ma wind? Bo generał musi mieć szybki awans.",
+                "Co to jest: wisi na ścianie i płacze? Niewypłacalny alpinista.",
+                "Co robi traktor u fryzjera? Warkocze.",
+                "Dwa nietoperze wiszą głową w dół. Jeden pyta drugiego: 'Pamiętasz ten zeszły rok? To był najgorszy rok mojego życia!'"
+            ],
+            mottos: ["Jesteś architektem swojego dnia.", "Mały postęp to wciąż postęp.", "Energia podąża za uwagą.", "Zrobione jest lepsze od doskonałego.", "Pamiętaj, dlaczego zaczęłaś.", "Każdy ekspert był kiedyś początkującym.", "Nie bój się popełniać błędów, bój się nie próbować.", "Najlepszy czas na działanie jest teraz.", "Cierpliwość jest kluczem do sukcesu.", "Twoje ograniczenia są tylko w Twojej głowie."],
+            strategicGoals: ["Przeanalizuj 1 stronę konkurencji pod kątem UX.", "Poświęć 15 minut na artykuł o nowościach w AI.", "Naucz się jednej nowej właściwości CSS/JS.", "Zaprojektuj jeden nowy element UI (np. modal).", "Przetestuj jedno narzędzie AI wspierające projektowanie.", "Szkicuj przez 10 minut dowolny interfejs.", "Przeczytaj rozdział książki o UX.", "Obejrzyj tutorial dotyczący prototypowania.", "Zastanów się nad jednym problemem użytkownika i zaproponuj rozwiązanie.", "Sprawdź trendy w projektowaniu interfejsów."],
+            uxChallenges: ["Szkic ekranu logowania dla aplikacji podróżniczej.", "Zaprojektuj ikonę koszyka na zakupy.", "Stwórz paletę kolorów dla marki z kawą.", "Zaproponuj 3 warianty przycisku 'Zapisz'.", "Narysuj prosty user flow dla dodawania produktu do ulubionych.", "Zaprojektuj powiadomienie o nowej wiadomości.", "Wymyśl ikonę dla 'ustawień'.", "Szkic karty produktu dla sklepu internetowego.", "Zaproponuj układ filtrowania listy.", "Zaprojektuj prosty formularz kontaktowy."]
+       };
+
+
+        // =================================================================================
+        // == Definicje Komponentów ==
+        // =================================================================================
+        const pulpit = {
+            render() {
+                 this.renderDate(); this.renderFocusDay(); this.renderUXChallenge(); this.renderJoke(); this.renderDailyReflection(); this.renderUrgentItems(); this.renderDailyProgress();
+                 // NOWE: Odśwież obliczenia logistyki przy renderowaniu pulpitu
+                 if (dailyPlan && typeof dailyPlan.calculateAndRenderLeaveTime === 'function') {
+                    dailyPlan.calculateAndRenderLeaveTime();
+                 }
+            },
+            getRandomItem(arr) { return arr && arr.length > 0 ? arr[Math.floor(Math.random() * arr.length)] : ''; },
+            // NOWA FUNKCJA: Renderowanie daty
+            renderDate() {
+                 const dateEl = document.getElementById('current-date-display');
+                 if (dateEl) {
+                     dateEl.textContent = new Date().toLocaleDateString('pl-PL', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                 }
+            },
+            renderFocusDay() {
+                 const container = document.getElementById('focus-day-content'); if (!container) return;
+                 const todayKey = new Date().toISOString().slice(0, 10);
+                 let focusData = app.state.focusDay;
+                 if (!focusData || focusData.date !== todayKey) {
+                      focusData = { date: todayKey, motto: this.getRandomItem(dataStore.mottos), strategicGoal: this.getRandomItem(dataStore.strategicGoals)};
+                      app.state.focusDay = focusData; app.saveState();
+                 }
+                 const tasksArray = Array.isArray(app.state.tasks) ? app.state.tasks : [];
+                 const mainTask = tasksArray.find(t => !t.completed && (t.quadrant == 1 || t.quadrant == '1'));
+                 const mainTaskHTML = `<h3>✅ Główne Zadanie:</h3><p>${mainTask ? mainTask.name : 'Brak pilnych zadań!'}</p>`;
+                 const strategicGoalHTML = `<h3>🎯 Cel Strategiczny:</h3><p>${focusData.strategicGoal || 'Wyznacz cel!'}</p>`;
+                 const mottoHTML = `<h3>💡 Motto:</h3><p>${focusData.motto || 'Znajdź inspirację!'}</p>`;
+                 let startTask = mainTask;
+                 if (!startTask) { startTask = tasksArray.find(t => !t.completed && (t.quadrant == 2 || t.quadrant == '2')); }
+                 const startTaskSuggestionHTML = `<div id="start-task-suggestion"><h3>🚀 Zacznij od:</h3><p>${startTask ? startTask.name : 'Chwila relaksu?'}</p></div>`;
+                 container.innerHTML = mainTaskHTML + strategicGoalHTML + mottoHTML + startTaskSuggestionHTML;
+            },
+            renderUXChallenge() {
+                 const todayKey = new Date().toISOString().slice(0, 10);
+                 if (!app.state.uxChallenge || app.state.uxChallenge.date !== todayKey) { app.state.uxChallenge = { date: todayKey, challenge: this.getRandomItem(dataStore.uxChallenges) }; }
+                 const el = document.getElementById('ux-challenge-content'); if(el) el.textContent = app.state.uxChallenge.challenge || "Brak wyzwania na dziś.";
+            },
+            // ZMIENIONE FUNKCJE: Wymówka na Żart
+            renderJoke() {
+                 const todayKey = new Date().toISOString().slice(0, 10);
+                 // Używamy nowej, ogólnej listy żartów
+                 const jokeList = dataStore.jokes || [];
+                 if (!app.state.joke || app.state.joke.date !== todayKey) {
+                     app.state.joke = { date: todayKey, joke: this.getRandomItem(jokeList) };
+                     app.saveState();
+                 }
+                 const el = document.getElementById('joke-content'); 
+                 if (el) {
+                    el.textContent = app.state.joke.joke || this.getRandomItem(jokeList);
+                 }
+            },
+            generateJoke(save = true) {
+                 // Używamy nowej, ogólnej listy żartów
+                 const jokeList = dataStore.jokes || [];
+                 app.state.joke = { date: new Date().toISOString().slice(0, 10), joke: this.getRandomItem(jokeList) };
+                 if (save) app.saveState(); 
+                 const el = document.getElementById('joke-content'); 
+                 if (el) el.textContent = app.state.joke.joke;
+            },
+             renderDailyReflection() {
+                 const todayKey = new Date().toISOString().slice(0, 10);
+                 if (!app.state.dailyReflection || app.state.dailyReflection.date !== todayKey) {
+                      app.state.dailyReflection = { date: todayKey, grateful: '', success: '' };
+                 }
+                 const gratefulInput = document.getElementById('reflection-grateful');
+                 const successInput = document.getElementById('reflection-success');
+                 if (gratefulInput) gratefulInput.value = app.state.dailyReflection.grateful || '';
+                 if (successInput) successInput.value = app.state.dailyReflection.success || '';
+
+                  if (gratefulInput && !gratefulInput.dataset.listenerAttached) {
+                      gratefulInput.addEventListener('input', (e) => { app.state.dailyReflection.grateful = e.target.value; app.saveState(); });
+                      gratefulInput.dataset.listenerAttached = 'true';
+                 }
+                if (successInput && !successInput.dataset.listenerAttached) {
+                    successInput.addEventListener('input', (e) => { app.state.dailyReflection.success = e.target.value; app.saveState(); });
+                    successInput.dataset.listenerAttached = 'true';
+                }
+             },
+            renderUrgentItems() {
+                 const paymentsContainer = document.getElementById('urgent-payments'); const appointmentsContainer = document.getElementById('upcoming-appointments'); if (!paymentsContainer || !appointmentsContainer) return;
+                 const today = new Date(); today.setHours(0, 0, 0, 0); const threeDaysFromNow = new Date(today); threeDaysFromNow.setDate(today.getDate() + 3);
+                 const urgentPayments = (app.state.payments || []).filter(p => { const d = new Date(p.date); return p.status !== 'paid' && d >= today && d <= threeDaysFromNow; });
+                 if (urgentPayments.length > 0) { paymentsContainer.innerHTML = urgentPayments.map(p => `<p>${p.name} - ${p.amount} zł</p>`).join(''); }
+                 else { paymentsContainer.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🎉</div>Brak pilnych płatności w ciągu 3 dni.</div>`; }
+                 const upcomingAppointments = (app.state.health || []).filter(h => { if (!h.appointment) return false; const d = new Date(h.date); return d >= today && d <= threeDaysFromNow; });
+                 if (upcomingAppointments.length > 0) { appointmentsContainer.innerHTML = upcomingAppointments.map(h => `<p><span class="person-label person-${h.person || 'Karolina'}">${h.person || 'Brak'}</span> ${h.appointment} - ${h.date}</p>`).join(''); }
+                 else { appointmentsContainer.innerHTML = `<div class="empty-state"><div class="empty-state-icon">👍</div>Brak wizyt w ciągu 3 dni.</div>`; }
+            },
+            renderDailyProgress() {
+                 const waterGoal = parseFloat(app.state.dailyPlan?.water?.goal) || 0; const waterCurrent = parseFloat(app.state.dailyPlan?.water?.current) || 0; const meds = app.state.dailyPlan?.meds || { morning: false, evening: false };
+                 const waterGoalItems = waterGoal > 0 ? (waterGoal / 0.25) : 0; const waterCurrentItems = waterCurrent > 0 ? (waterCurrent / 0.25) : 0;
+                 const totalItems = 2 + waterGoalItems; let completedItems = (meds.morning ? 1 : 0) + (meds.evening ? 1 : 0) + waterCurrentItems;
+                 const percentage = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+                 const fill = document.getElementById('daily-progress-fill');
+                 if (fill) { fill.style.width = `${percentage}%`; fill.textContent = `${percentage}%`; const isDark = document.body.classList.contains('dark-mode'); if (percentage === 0) { fill.style.color = isDark ? '#aaa' : '#888'; } else { fill.style.color = isDark ? 'var(--text-dark)' : 'var(--text-light)'; } }
+            }
+       };
+        const tasks = {
+             draggedItem: null, timerIntervalId: null,
+             render() {
+                 document.querySelectorAll('.task-list').forEach(list => list.innerHTML = '');
+                 const tasksArray = Array.isArray(app.state.tasks) ? app.state.tasks : []; // Zabezpieczenie
+                 if (tasksArray.length === 0) { document.querySelectorAll('.quadrant .task-list').forEach(list => { list.innerHTML = `<div class="empty-state" style="font-size: 0.8em; padding: 1rem;">Brak zadań</div>`; }); return; }
+                 const quadrants = { q1: [], q2: [], q3: [], q4: [] };
+                 tasksArray.forEach(task => { const qKey = `q${task.quadrant || '4'}`; if (quadrants[qKey]) quadrants[qKey].push(task); else quadrants.q4.push(task); });
+                 for(const key in quadrants) {
+                      const container = document.querySelector(`#${key} .task-list`);
+                      if(container) {
+                           if(quadrants[key].length > 0) { quadrants[key].sort((a, b) => (a.completed === b.completed) ? 0 : a.completed ? 1 : -1).forEach(task => container.appendChild(this.createTaskElement(task))); }
+                           else { container.innerHTML = `<div class="empty-state" style="font-size: 0.8em; padding: 1rem;">Wrzuć tu zadania</div>`; }
+                      }
+                 }
+                 this.setupDragAndDrop(); this.startTimerUpdates();
+             },
+              createTaskElement(task) {
+                 const div = document.createElement('div'); div.className = 'task'; if (task.delegated) div.classList.add('delegated'); if (task.completed) div.classList.add('completed'); div.draggable = true; div.dataset.id = task.id;
+                 const dateHTML = task.date ? `<span class="task-date">${task.date}</span>` : ''; const calendarBtnHTML = task.date ? `<button title="Dodaj do kalendarza" onclick="tasks.addToCalendar('${task.id}')">🗓️</button>` : '';
+                 const isTracking = task.isTrackingTime || false; const timeSpentMs = task.timeSpent || 0; const dynamicTimeSpentMs = isTracking && task.startTime ? timeSpentMs + (Date.now() - task.startTime) : timeSpentMs; const timeSpentFormatted = this.formatTime(dynamicTimeSpentMs);
+                 const timerBtnHTML = `<button class="task-timer-btn ${isTracking ? 'active' : ''}" onclick="tasks.toggleTimer('${task.id}', this)">${isTracking ? 'Stop' : 'Start'}</button>`; const timeSpentHTML = `<span class="task-time-spent" id="time-${task.id}">${timeSpentFormatted}</span>`;
+                 let subtasksHTML = ''; let progress = 0;
+                 if (task.subtasks && task.subtasks.length > 0) { const completedSubtasks = task.subtasks.filter(st => st.completed).length; progress = Math.round((completedSubtasks / task.subtasks.length) * 100); subtasksHTML = `<div class="subtasks-container" style="display: ${task.completed ? 'none' : 'block'};"><progress class="task-progress" value="${progress}" max="100"></progress>${task.subtasks.map((st, index) => `<div class="subtask-item ${st.completed ? 'completed' : ''}"><input type="checkbox" id="st-${task.id}-${index}" data-task-id="${task.id}" data-subtask-index="${index}" ${st.completed ? 'checked' : ''}><label for="st-${task.id}-${index}">${st.text}</label></div>`).join('')}</div>`; }
+                 div.innerHTML = `<div class="task-main-content"><div style="display: flex; align-items: center; flex-grow: 1; margin-right: 5px;"><input type="checkbox" id="cb-${task.id}" ${task.completed ? 'checked' : ''} style="margin-right: 0.5rem; flex-shrink: 0;"><label for="cb-${task.id}" style="flex-grow: 1;"><span>${task.name} ${task.delegated ? '🤝' : ''}</span></label></div><div class="task-actions" style="display: flex; align-items: center; flex-shrink: 0;">${timeSpentHTML}${timerBtnHTML}${calendarBtnHTML}<button class="edit-task" title="Edytuj">✏️</button></div></div>${dateHTML ? `<div style="padding-left: 1.5rem;">${dateHTML}</div>` : ''}${subtasksHTML}`;
+                 const checkbox = div.querySelector(`#cb-${task.id}`); if (checkbox) checkbox.addEventListener('change', (e) => this.toggleCompleted(task.id, e.target));
+                 div.querySelectorAll('.subtask-item input').forEach(input => { input.addEventListener('change', e => { const { taskId, subtaskIndex } = e.target.dataset; this.toggleSubtask(taskId, parseInt(subtaskIndex)); }); });
+                 const editBtn = div.querySelector('.edit-task'); if (editBtn) editBtn.addEventListener('click', (e) => { e.stopPropagation(); this.showEditModal(task.id); });
+                 return div;
+             },
+             toggleCompleted(id, checkbox) {
+                 const taskIndex = app.state.tasks.findIndex(t => t.id === id); if (taskIndex === -1) return; const task = app.state.tasks[taskIndex]; const taskElement = checkbox.closest('.task'); task.completed = !task.completed;
+                 if (task.completed && task.isTrackingTime) { this.stopTimer(task); const timerButton = taskElement?.querySelector('.task-timer-btn'); if(timerButton){ timerButton.classList.remove('active'); timerButton.textContent = 'Start'; } }
+                 if (taskElement) { taskElement.classList.toggle('completed', task.completed); if(task.completed) { taskElement.classList.add('completed-animation'); taskElement.addEventListener('animationend', () => taskElement.classList.remove('completed-animation'), { once: true }); } const subtasksContainer = taskElement.querySelector('.subtasks-container'); if(subtasksContainer) subtasksContainer.style.display = task.completed ? 'none' : 'block'; }
+                 app.saveState(); pulpit.renderDailyProgress(); pulpit.renderFocusDay(); this.updateSingleTaskTimeDisplay(task);
+             },
+             toggleSubtask(taskId, subtaskIndex) {
+                 const taskIndex = app.state.tasks.findIndex(t => t.id === taskId); if (taskIndex === -1 || !app.state.tasks[taskIndex].subtasks) return; const task = app.state.tasks[taskIndex]; const subtask = task.subtasks[subtaskIndex];
+                 if(subtask) { subtask.completed = !subtask.completed; app.saveState(); const taskElement = document.querySelector(`.task[data-id="${taskId}"]`); if (taskElement) { const newTaskElement = this.createTaskElement(task); taskElement.parentNode.replaceChild(newTaskElement, taskElement); } }
+             },
+             showEditModal(id) {
+                 const form = document.getElementById('task-form'); form.reset(); document.getElementById('task-id').value = id || ''; const deleteBtn = document.getElementById('delete-task-btn');
+                 if (id) { const task = app.state.tasks.find(t => t.id === id); if (!task) { console.error("Nie znaleziono zadania do edycji:", id); return; } document.getElementById('task-modal-title').textContent = 'Edytuj zadanie'; document.getElementById('task-name').value = task.name; document.getElementById('task-subtasks').value = task.subtasks ? task.subtasks.map(st => st.text).join('\n') : ''; document.getElementById('task-date').value = task.date || ''; document.getElementById('task-quadrant').value = task.quadrant || '4'; document.getElementById('task-delegated').checked = task.delegated || false; deleteBtn.style.display = 'inline-block'; }
+                 else { document.getElementById('task-modal-title').textContent = 'Nowe zadanie'; document.getElementById('task-quadrant').value = '2'; deleteBtn.style.display = 'none'; } app.showModal('task-modal');
+             },
+              handleSubmit(e) { e.preventDefault(); const id = document.getElementById('task-id').value; const subtasksText = document.getElementById('task-subtasks').value; const data = { name: document.getElementById('task-name').value, date: document.getElementById('task-date').value, quadrant: document.getElementById('task-quadrant').value, delegated: document.getElementById('task-delegated').checked, subtasks: [] }; const subtaskLines = subtasksText.split('\n').filter(st => st.trim() !== ''); let newId = id; if (id) { const taskIndex = app.state.tasks.findIndex(t => t.id === id); if(taskIndex !== -1) { const existingSubtasks = app.state.tasks[taskIndex].subtasks || []; data.subtasks = subtaskLines.map(text => { const existing = existingSubtasks.find(est => est.text === text); return existing || { text, completed: false }; }); app.state.tasks[taskIndex] = { ...app.state.tasks[taskIndex], ...data }; } } else { data.subtasks = subtaskLines.map(text => ({ text, completed: false })); newId = `task-${Date.now()}`; app.state.tasks.push({ id: newId, ...data, completed: false, timeSpent: 0 }); } app.saveState(); this.render(); pulpit.renderFocusDay(); app.hideModal('task-modal'); setTimeout(() => { const el = document.querySelector(`[data-id="${newId}"]`); if(el) el.classList.add('new-item-animation'); }, 50); },
+              handleDelete() { const id = document.getElementById('task-id').value; if (id) { app.state.tasks = app.state.tasks.filter(t => t.id !== id); app.saveState(); this.render(); pulpit.renderFocusDay(); app.hideModal('task-modal'); } },
+              brainBuddy() { const available = app.state.tasks.filter(t => !t.completed); if (available.length === 0) { app.showAlert('Brain Buddy 🧠', 'Wszystko zrobione! Czas na przerwę!'); return; } const randomTask = this.getRandomItem(available); app.showAlert('Brain Buddy 🧠 mówi:', `Nie wiesz, co robić? Spróbuj tego:\n\n"${randomTask.name}"`); },
+              getRandomItem(arr) { return arr && arr.length > 0 ? arr[Math.floor(Math.random()*arr.length)] : ''; },
+              addToCalendar(id) { const task = app.state.tasks.find(t => t.id === id); if (!task || !task.date) return; const startDate = new Date(task.date); const endDate = new Date(startDate.getTime() + 24 * 3600 * 1000); const icsDate = (d) => d.toISOString().slice(0, 10).replace(/-/g, ''); const icsContent = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', `SUMMARY:Zadanie: ${task.name}`, `DTSTART;VALUE=DATE:${icsDate(startDate)}`, `DTEND;VALUE=DATE:${icsDate(endDate)}`, 'END:VEVENT', 'END:VCALENDAR'].join('\n'); const blob = new Blob([icsContent], { type: 'text/calendar' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `zadanie_${task.name.replace(/\s/g, '_')}.ics`; link.click(); URL.revokeObjectURL(link.href); },
+              setupDragAndDrop() {
+                  document.querySelectorAll('.task').forEach(taskEl => { taskEl.addEventListener('dragstart', (e) => { if (e.target.matches('.task')) { this.draggedItem = e.target; setTimeout(() => e.target.classList.add('dragging'), 0); } else { e.preventDefault(); } }); taskEl.addEventListener('dragend', () => { if (this.draggedItem) this.draggedItem.classList.remove('dragging'); this.draggedItem = null; }); });
+                  document.querySelectorAll('.quadrant').forEach(quadrant => { quadrant.addEventListener('dragover', e => e.preventDefault()); quadrant.addEventListener('drop', e => { e.preventDefault(); const targetQuadrant = e.target.closest('.quadrant'); if (!targetQuadrant || !this.draggedItem) return; const draggedId = this.draggedItem.dataset.id; const newQuadrantId = targetQuadrant.dataset.quadrant; const taskIndex = app.state.tasks.findIndex(t => t.id === draggedId); if (taskIndex !== -1) { app.state.tasks[taskIndex].quadrant = newQuadrantId; app.saveState(); this.render(); } }); });
+             },
+              formatTime(ms) { if (ms < 1000) return "0s"; const totalSeconds = Math.floor(ms / 1000); const hours = Math.floor(totalSeconds / 3600); const minutes = Math.floor((totalSeconds % 3600) / 60); const seconds = totalSeconds % 60; let str = ""; if (hours > 0) str += `${hours}h `; if (minutes > 0 || hours > 0) str += `${minutes}m `; str += `${seconds}s`; return str.trim(); },
+              stopTimer(task) { if (task.isTrackingTime && task.startTime) { task.timeSpent = (task.timeSpent || 0) + (Date.now() - task.startTime); task.startTime = null; task.isTrackingTime = false; return true; } return false; },
+              toggleTimer(taskId, button) { const taskIndex = app.state.tasks.findIndex(t => t.id === taskId); if (taskIndex === -1) return; const task = app.state.tasks[taskIndex]; if (task.completed && !task.isTrackingTime) { app.showAlert("Info", "Nie można śledzić czasu dla ukończonego zadania."); return; } if (task.isTrackingTime) { this.stopTimer(task); button.classList.remove('active'); button.textContent = 'Start'; } else { let otherTimerStopped = false; app.state.tasks.forEach((t, i) => { if (i !== taskIndex && this.stopTimer(t)) { otherTimerStopped = true; const otherButton = document.querySelector(`.task[data-id="${t.id}"] .task-timer-btn`); if (otherButton) { otherButton.classList.remove('active'); otherButton.textContent = 'Start'; } } }); task.isTrackingTime = true; task.startTime = Date.now(); button.classList.add('active'); button.textContent = 'Stop'; } app.saveState(); this.updateSingleTaskTimeDisplay(task); if (otherTimerStopped) { app.state.tasks.forEach(t => { if (!t.isTrackingTime && t.id !== taskId) this.updateSingleTaskTimeDisplay(t); }); } this.startTimerUpdates(); },
+              updateSingleTaskTimeDisplay(task) { const timeElement = document.getElementById(`time-${task.id}`); if (timeElement) { const dynamicTimeSpentMs = task.isTrackingTime && task.startTime ? (task.timeSpent || 0) + (Date.now() - task.startTime) : (task.timeSpent || 0); timeElement.textContent = this.formatTime(dynamicTimeSpentMs); } },
+              startTimerUpdates() { if (this.timerIntervalId) return; this.timerIntervalId = setInterval(() => { const activeTask = app.state.tasks.find(t => t.isTrackingTime); if (activeTask) { this.updateSingleTaskTimeDisplay(activeTask); } else { clearInterval(this.timerIntervalId); this.timerIntervalId = null; } }, 1000); }
+       };
+        const payments = {
+             render() { const list = document.getElementById('payments-list'); if (!list) return; if (!app.state.payments || app.state.payments.length === 0) { list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">💸</div>Dodaj płatności, by o nich pamiętać.</div>`; return; } list.innerHTML = ''; const sorted = [...app.state.payments].sort((a,b) => new Date(a.date) - new Date(b.date)); sorted.forEach(p => { const item = document.createElement('div'); item.className = 'payment-item'; item.dataset.id = p.id; const daysDiff = (new Date(p.date) - new Date()) / (1000 * 3600 * 24); let statusClass = 'status-pending', statusText = 'Oczekuje'; if (p.status === 'paid') { statusClass = 'status-paid'; statusText = 'Opłacona'; } else if (daysDiff < 0) { statusClass = 'status-overdue'; statusText = 'Zaległa'; } else if (daysDiff <= 7) { statusClass = 'status-approaching'; statusText = 'Zbliża się'; } item.innerHTML = `<div><span>${p.name} - <strong>${p.amount} zł</strong> (do ${p.date})</span><span class="payment-status ${statusClass}">${statusText}</span></div><button class="edit-payment" title="Edytuj">✏️</button>`; const editBtn = item.querySelector('.edit-payment'); if (editBtn) editBtn.addEventListener('click', () => this.showEditModal(p.id)); list.appendChild(item); }); },
+             showEditModal(id) { const form = document.getElementById('payment-form'); if (!form) return; const deleteBtn = document.getElementById('delete-payment-btn'); form.reset(); document.getElementById('payment-id').value = id || ''; if (id) { const p = app.state.payments.find(p => p.id === id); if (!p) return; document.getElementById('payment-name').value = p.name; document.getElementById('payment-amount').value = p.amount; document.getElementById('payment-date').value = p.date; document.getElementById('payment-status').value = p.status || 'unpaid'; if (deleteBtn) deleteBtn.style.display = 'inline-block'; } else { if (deleteBtn) deleteBtn.style.display = 'none'; } app.showModal('payment-modal'); },
+             handleSubmit(e) { e.preventDefault(); const id = document.getElementById('payment-id').value; const data = { name: document.getElementById('payment-name').value, amount: document.getElementById('payment-amount').value, date: document.getElementById('payment-date').value, status: document.getElementById('payment-status').value }; if (id) { const index = app.state.payments.findIndex(p => p.id === id); if (index !== -1) app.state.payments[index] = { ...app.state.payments[index], ...data }; } else { app.state.payments.push({ id: `payment-${Date.now()}`, ...data }); app.sendNotification('Nowa płatność', `Pamiętaj o terminie za ${data.name} do ${data.date}.`); } app.saveState(); this.render(); pulpit.renderUrgentItems(); app.hideModal('payment-modal'); },
+             handleDelete() { const id = document.getElementById('payment-id').value; if (id) { app.state.payments = app.state.payments.filter(p => p.id !== id); app.saveState(); this.render(); pulpit.renderUrgentItems(); app.hideModal('payment-modal'); } }
+       };
+        const health = {
+             render() {
+                 const container = document.getElementById('health-list-container'); if (!container) return; container.innerHTML = '';
+                 const healthArray = Array.isArray(app.state.health) ? app.state.health : []; // Zabezpieczenie
+                 if (healthArray.length === 0) { container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❤️</div>Dbaj o zdrowie swoje i rodziny, dodając tu wpisy.</div>`; return; }
+                 const today = new Date(); today.setHours(0,0,0,0); const upcoming = []; const past = [];
+                 healthArray.forEach(h => { const d = new Date(h.date); d.setHours(0,0,0,0); if (d >= today) upcoming.push(h); else past.push(h); });
+                 upcoming.sort((a,b) => new Date(a.date) - new Date(b.date)); past.sort((a,b) => new Date(b.date) - new Date(a.date));
+                 if (upcoming.length > 0) { container.innerHTML += `<h3 class="health-section-title">Nadchodzące Wizyty</h3>`; upcoming.forEach((h, index) => { const item = this.createHealthItem(h, true, index === 0); container.appendChild(item); }); }
+                 if (past.length > 0) { container.innerHTML += `<h3 class="health-section-title">Archiwum</h3>`; past.forEach(h => container.appendChild(this.createHealthItem(h, false, false))); }
+             },
+             createHealthItem(h, isUpcoming, isNext) {
+                 const item = document.createElement('div'); item.className = 'health-item'; if (isUpcoming) item.classList.add('upcoming'); if (isNext) item.classList.add('next-appointment');
+                 let appointmentHTML = ''; if (h.appointment && h.appointment.trim() !== '') { const personLabel = `<span class="person-label person-${h.person || 'Karolina'}">${h.person || 'Brak'}</span>`; const calendarBtn = `<button class="btn small" title="Dodaj do kalendarza" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;" onclick="health.addToCalendar('${h.id}')">🗓️</button>`; appointmentHTML = `<div class="appointment-details">${personLabel}<span class="appointment-info">${h.appointment} ${h.time ? `o ${h.time}` : ''}</span>${calendarBtn}</div>`; }
+                 const notesHTML = (h.notes && h.notes.trim() !== '') ? `<p class="health-notes">${h.notes}</p>` : '';
+                 item.innerHTML = `<div class="health-content">${appointmentHTML}<div class="mood-details"><strong>Nastrój: ${'😊'.repeat(h.mood || 3)}</strong> (${new Date(h.date).toLocaleDateString('pl-PL')})</div>${notesHTML}</div><button class="edit-health" title="Edytuj">✏️</button>`;
+                 const editBtn = item.querySelector('.edit-health'); if (editBtn) editBtn.addEventListener('click', () => this.showEditModal(h.id));
+                 return item;
+             },
+             showEditModal(id) {
+                 const form = document.getElementById('health-form'); if (!form) return; const deleteBtn = document.getElementById('delete-health-btn'); form.reset(); document.getElementById('health-id').value = id || '';
+                 if (id) { const h = app.state.health.find(h => h.id === id); if (!h) return; document.getElementById('health-date').value = h.date; document.getElementById('health-time').value = h.time || ''; document.getElementById('health-mood').value = h.mood || 3; document.getElementById('health-person').value = h.person || 'Karolina'; document.getElementById('health-appointment').value = h.appointment || ''; document.getElementById('health-notes').value = h.notes || ''; if (deleteBtn) deleteBtn.style.display = 'inline-block'; }
+                 else { document.getElementById('health-date').valueAsDate = new Date(); if (deleteBtn) deleteBtn.style.display = 'none'; } app.showModal('health-modal');
+             },
+             handleSubmit(e) { e.preventDefault(); const id = document.getElementById('health-id').value; const data = { date: document.getElementById('health-date').value, time: document.getElementById('health-time').value, mood: document.getElementById('health-mood').value, person: document.getElementById('health-person').value, appointment: document.getElementById('health-appointment').value, notes: document.getElementById('health-notes').value }; if (id) { const index = app.state.health.findIndex(h => h.id === id); if (index !== -1) app.state.health[index] = { ...app.state.health[index], ...data }; } else { app.state.health.push({ id: `health-${Date.now()}`, ...data }); } app.saveState(); this.render(); pulpit.renderUrgentItems(); app.hideModal('health-modal'); },
+             handleDelete() { const id = document.getElementById('health-id').value; if (id) { app.state.health = app.state.health.filter(h => h.id !== id); app.saveState(); this.render(); pulpit.renderUrgentItems(); app.hideModal('health-modal'); } },
+             addToCalendar(id) {
+                 const h = app.state.health.find(h => h.id === id); if (!h || !h.appointment || !h.date) return;
+                 const [year, month, day] = h.date.split('-'); const [hour, minute] = (h.time || '09:00').split(':');
+                 try { const startDate = new Date(Date.UTC(year, month - 1, day, hour, minute)); const endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
+                     const toICSFormat = (date) => date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+                     const icsContent = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', `SUMMARY:Wizyta: ${h.appointment} (${h.person})`, `DTSTART;TZID=Europe/Warsaw:${toICSFormat(startDate)}`, `DTEND;TZID=Europe/Warsaw:${toICSFormat(endDate)}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+                     const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+                     const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `wizyta_${h.person}_${h.date}.ics`; link.click(); URL.revokeObjectURL(link.href);
+                 } catch (e) { console.error("Błąd tworzenia pliku ICS:", e); app.showAlert("Błąd", "Nie udało się utworzyć pliku kalendarza."); }
+             }
+       };
+        const dailyPlan = {
+             render() { 
+                 this.checkDate(); 
+                 if (app.state.dailyPlan && !app.state.dailyPlan.mealsToday) { 
+                    this.generateHealthyMenu(false); 
+                 } 
+                 this.renderWater(); 
+                 this.renderMeds(); 
+                 this.renderMeals(); 
+                 this.renderLessonPlan();
+                 // NOWE: Oblicz czas przy każdym renderowaniu planu dnia
+                 this.calculateAndRenderLeaveTime();
+            },
+             checkDate() { 
+                 const todayKey = new Date().toISOString().slice(0, 10); 
+                 if (app.state.dailyPlan && app.state.dailyPlan.date !== todayKey) { 
+                     app.state.dailyPlan.date = todayKey; 
+                     app.state.dailyPlan.water.current = 0; 
+                     app.state.dailyPlan.meds = { morning: false, evening: false }; 
+                     app.state.dailyReflection = { date: todayKey, grateful: '', success: '' }; 
+                     app.state.dailyPlan.mealsToday = null; 
+                     app.saveState(); 
+                } 
+            },
+             renderWater() { const container = document.getElementById('water-progress'); const goalEl = document.getElementById('water-goal'); const summaryEl = document.getElementById('water-summary'); if (!container || !goalEl || !summaryEl) return; container.innerHTML = ""; const goalL = app.state.dailyPlan?.water?.goal || 0; const currentL = app.state.dailyPlan?.water?.current || 0; const glassesTotal = Math.max(1, Math.ceil(goalL / 0.25)); const glassesFilled = Math.floor(currentL / 0.25); goalEl.textContent = `Cel: ${goalL.toFixed(1)} L`; for (let i = 0; i < glassesTotal; i++) { const glass = document.createElement('span'); glass.className = 'water-glass'; glass.textContent = "💧"; if (i < glassesFilled) glass.classList.add('filled'); glass.dataset.index = i; glass.addEventListener('click', () => this.setWater(i)); container.appendChild(glass); } summaryEl.textContent = `Wypito: ${currentL.toFixed(2)} L`; },
+             setWater(index) { const currentGlasses = Math.floor((app.state.dailyPlan?.water?.current || 0) / 0.25); if (currentGlasses === index + 1) { app.state.dailyPlan.water.current = 0.25 * index; } else { app.state.dailyPlan.water.current = 0.25 * (index + 1); } app.saveState(); this.renderWater(); pulpit.renderDailyProgress(); },
+             renderMeds() { const container = document.getElementById('meds-tracker-container'); if (!container) return; container.innerHTML = ''; const medsState = app.state.dailyPlan?.meds || { morning: false, evening: false }; const morningItem = document.createElement('div'); morningItem.className = `meds-item ${medsState.morning ? 'completed' : ''}`; morningItem.innerHTML = `<input type="checkbox" id="meds-morning" ${medsState.morning ? 'checked' : ''}><label id="meds-morning-label" for="meds-morning">Leki poranne</label>`; morningItem.querySelector('input').addEventListener('change', e => this.toggleMeds('morning', e.target.checked)); container.appendChild(morningItem); const eveningItem = document.createElement('div'); eveningItem.className = `meds-item ${medsState.evening ? 'completed' : ''}`; eveningItem.innerHTML = `<input type="checkbox" id="meds-evening" ${medsState.evening ? 'checked' : ''}><label id="meds-evening-label" for="meds-evening">Leki wieczorne</label>`; eveningItem.querySelector('input').addEventListener('change', e => this.toggleMeds('evening', e.target.checked)); container.appendChild(eveningItem); },
+             toggleMeds(type, isChecked) { if (app.state.dailyPlan?.meds) { app.state.dailyPlan.meds[type] = isChecked; app.saveState(); this.renderMeds(); pulpit.renderDailyProgress(); } },
+             // ZMIENIONA FUNKCJA: Generowanie prostego menu na 1 dzień
+             generateHealthyMenu(showAlert = true) {
+                 const getRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+                 const newMeals = {
+                     breakfast: getRandom(dataStore.menuItems.breakfast),
+                     lunch: getRandom(dataStore.menuItems.lunch),
+                     dinner: getRandom(dataStore.menuItems.dinner)
+                 };
+                 if (app.state.dailyPlan) app.state.dailyPlan.mealsToday = newMeals;
+                 app.saveState();
+                 this.renderMeals();
+                 if (showAlert) app.showAlert("Smacznego!", "Nowe propozycje posiłków zostały wygenerowane.");
+             },
+             // ZMIENIONA FUNKCJA: Renderowanie prostego menu
+             renderMeals() {
+                 const container = document.getElementById('meals-container'); if (!container) return;
+                 const meals = app.state.dailyPlan?.mealsToday;
+                 if (!meals) { container.innerHTML = '<div class="empty-state">Kliknij "Nowe menu", aby wylosować propozycje.</div>'; return; }
+                 container.innerHTML = `
+                     <div class="meal-suggestion"><h4>Śniadanie</h4><p>${meals.breakfast || '-'}</p></div>
+                     <div class="meal-suggestion"><h4>Obiad</h4><p>${meals.lunch || '-'}</p></div>
+                     <div class="meal-suggestion"><h4>Kolacja</h4><p>${meals.dinner || '-'}</p></div>
+                 `;
+             },
+             // ZMIENIONA FUNKCJA: Renderowanie planu lekcji z nowymi polami
+             renderLessonPlan() {
+                const section = document.querySelector('#lesson-plan-card .daily-plan-section');
+                if (!section) return;
+                const container = document.getElementById('lesson-plan-container');
+                if (!container) return;
+                
+                // Wyczyść tylko kontener z dniami
+                container.innerHTML = '';
+        
+                // NOWE: Sprawdź, czy ustawienia już istnieją, aby ich nie duplikować
+                if (!document.getElementById('logistics-settings')) {
+                    const logistics = app.state.dailyPlan?.schoolLogistics || { kid1: { travelTime: 0 }, kid2: { travelTime: 0 } };
+                    const settingsHTML = `
+                    <div id="logistics-settings">
+                        <div class="logistics-group">
+                            <label for="kid1-travel">Dojazd Zosia (min):</label>
+                            <input type="number" id="kid1-travel" data-kid="kid1" value="${logistics.kid1.travelTime}">
+                        </div>
+                        <div class="logistics-group">
+                            <label for="kid2-travel">Dojazd Tymek (min):</label>
+                            <input type="number" id="kid2-travel" data-kid="kid2" value="${logistics.kid2.travelTime}">
+                        </div>
+                    </div>`;
+                    // Wstaw przed kontenerem z dniami, ale wewnątrz sekcji
+                    container.insertAdjacentHTML('beforebegin', settingsHTML);
+        
+                    // Dodaj listenery do nowych pól
+                    document.getElementById('kid1-travel').addEventListener('input', e => this.saveTravelTime('kid1', e.target.value));
+                    document.getElementById('kid2-travel').addEventListener('input', e => this.saveTravelTime('kid2', e.target.value));
+                }
+
+                 // Renderowanie dni z nowymi polami
+                 this.days.forEach(dayInfo => {
+                     const dayData = app.state.dailyPlan?.lessonPlan?.[dayInfo.key] || { text: '', kid1_start: '', kid1_end: '', kid2_start: '', kid2_end: '' };
+                     const dayCard = document.createElement('div');
+                     dayCard.className = 'lesson-day-card';
+                     dayCard.innerHTML = `
+                         <h4>${dayInfo.label}</h4>
+                         <textarea data-day="${dayInfo.key}" data-prop="text" placeholder="Lekcje...">${dayData.text || ''}</textarea>
+                         
+                         <h5>Zosia</h5>
+                         <div class="lesson-times">
+                             <label for="${dayInfo.key}_k1_start">Start:</label>
+                             <input type="time" id="${dayInfo.key}_k1_start" data-day="${dayInfo.key}" data-prop="kid1_start" value="${dayData.kid1_start || ''}">
+                             <label for="${dayInfo.key}_k1_end">Koniec:</label>
+                             <input type="time" id="${dayInfo.key}_k1_end" data-day="${dayInfo.key}" data-prop="kid1_end" value="${dayData.kid1_end || ''}">
+                         </div>
+                         
+                         <h5>Tymek</h5>
+                         <div class="lesson-times">
+                             <label for="${dayInfo.key}_k2_start">Start:</label>
+                             <input type="time" id="${dayInfo.key}_k2_start" data-day="${dayInfo.key}" data-prop="kid2_start" value="${dayData.kid2_start || ''}">
+                             <label for="${dayInfo.key}_k2_end">Koniec:</label>
+                             <input type="time" id="${dayInfo.key}_k2_end" data-day="${dayInfo.key}" data-prop="kid2_end" value="${dayData.kid2_end || ''}">
+                         </div>
+                     `;
+                     // Dodaj listenery do wszystkich nowych pól
+                     dayCard.querySelectorAll('textarea, input[type="time"]').forEach(input => {
+                         input.addEventListener('input', e => this.saveLesson(e.target.dataset.day, e.target.dataset.prop, e.target.value));
+                     });
+                     container.appendChild(dayCard);
+                 });
+             },
+             // ZMIENIONA FUNKCJA: Zapisywanie właściwości obiektu dnia
+             saveLesson(dayKey, prop, value) {
+                 if (app.state.dailyPlan?.lessonPlan && app.state.dailyPlan.lessonPlan[dayKey]) {
+                     app.state.dailyPlan.lessonPlan[dayKey][prop] = value;
+                     app.saveState();
+                     this.calculateAndRenderLeaveTime(); // Przelicz czas po każdej zmianie
+                 }
+             },
+             // NOWA FUNKCJA: Zapisywanie czasu dojazdu
+             saveTravelTime(kidKey, value) {
+                if (app.state.dailyPlan?.schoolLogistics && app.state.dailyPlan.schoolLogistics[kidKey]) {
+                    app.state.dailyPlan.schoolLogistics[kidKey].travelTime = parseInt(value, 10) || 0;
+                    app.saveState();
+                    this.calculateAndRenderLeaveTime(); // Przelicz czas po każdej zmianie
+                }
+             },
+             // NOWA FUNKCJA: Obliczanie i renderowanie czasu wyjścia
+            calculateAndRenderLeaveTime() {
+                const today = new Date();
+                const dayKey = this.days[today.getDay() - 1]?.key; // 0=Niedz, 1=Pon...
+                
+                if (!dayKey) { // Weekend
+                    this.renderLeaveTime('--:--');
+                    return;
+                }
+        
+                const dayData = app.state.dailyPlan?.lessonPlan?.[dayKey];
+                const logistics = app.state.dailyPlan?.schoolLogistics;
+        
+                if (!dayData || !logistics) {
+                    this.renderLeaveTime('--:--');
+                    return;
+                }
+        
+                const { kid1_end, kid2_end } = dayData;
+                const { kid1, kid2 } = logistics;
+        
+                // Funkcja pomocnicza do obliczania czasu wyjścia
+                const getLeaveTime = (endTimeStr, travelMinutes) => {
+                    if (!endTimeStr) return null; // Brak godziny = brak obliczeń
+                    try {
+                        const [hours, minutes] = endTimeStr.split(':').map(Number);
+                        const endDate = new Date(today);
+                        endDate.setHours(hours, minutes, 0, 0);
+                        endDate.setMinutes(endDate.getMinutes() - travelMinutes);
+                        return endDate;
+                    } catch (e) {
+                        console.error("Błąd parsowania czasu:", endTimeStr, e);
+                        return null;
+                    }
+                };
+        
+                const leaveTime1 = getLeaveTime(kid1_end, kid1.travelTime);
+                const leaveTime2 = getLeaveTime(kid2_end, kid2.travelTime);
+        
+                let earliestLeaveTime = null;
+        
+                // Znajdź najwcześniejszy czas wyjścia
+                if (leaveTime1 && leaveTime2) {
+                    earliestLeaveTime = leaveTime1 < leaveTime2 ? leaveTime1 : leaveTime2;
+                } else if (leaveTime1) {
+                    earliestLeaveTime = leaveTime1;
+                } else if (leaveTime2) {
+                    earliestLeaveTime = leaveTime2;
+                }
+        
+                if (earliestLeaveTime) {
+                    const leaveHours = earliestLeaveTime.getHours().toString().padStart(2, '0');
+                    const leaveMinutes = earliestLeaveTime.getMinutes().toString().padStart(2, '0');
+                    this.renderLeaveTime(`${leaveHours}:${leaveMinutes}`);
+                } else {
+                    this.renderLeaveTime('--:--');
+                }
+            },
+            
+            // NOWA FUNKCJA: Aktualizowanie kafelka na pulpicie
+            renderLeaveTime(timeString) {
+                const container = document.querySelector('#logistics-card .card-content');
+                if (container) {
+                    container.textContent = timeString;
+                    // Ustaw atrybut, aby CSS mógł zmienić kolor
+                    container.dataset.timeCalculated = (timeString !== '--:--').toString();
+                }
+            },
+             days: [{key:"monday",label:"Pon"},{key:"tuesday",label:"Wt"},{key:"wednesday",label:"Śr"},{key:"thursday",label:"Czw"},{key:"friday",label:"Pt"}]
+       };
+        const inspirations = {
+             render() { const grid = document.getElementById('inspirations-grid'); if (!grid) return; grid.innerHTML = ''; const inspArray = Array.isArray(app.state.inspirations) ? app.state.inspirations : []; if (inspArray.length === 0) { grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><div class="empty-state-icon">🎨</div>Zapisuj tu strony i aplikacje, które Cię inspirują.</div>`; return; } inspArray.forEach(item => grid.appendChild(this.createCard(item))); },
+             createCard(item) { const card = document.createElement('div'); card.className = 'inspiration-card'; const placeholder = `https://placehold.co/600x300/${document.body.classList.contains('dark-mode') ? '32324E' : 'FDF6F6'}/${document.body.classList.contains('dark-mode') ? 'f0f0f0' : '333'}?text=${encodeURIComponent(item.title)}`; card.innerHTML = `<a href="${item.url || '#'}" target="_blank" rel="noopener noreferrer"><img src="${item.image || placeholder}" alt="${item.title}" onerror="this.onerror=null;this.src='${placeholder}';"></a><div class="inspiration-content"><h4>${item.title || 'Bez tytułu'}</h4><p>${item.notes || ''}</p></div><div class="inspiration-actions"><button class="inspiration-add-task-btn" title="Utwórz zadanie z tej inspiracji">✅</button><button class="edit-inspiration" title="Edytuj">✏️</button></div>`; const editBtn = card.querySelector('.edit-inspiration'); if(editBtn) editBtn.addEventListener('click', () => this.showEditModal(item.id)); const addTaskBtn = card.querySelector('.inspiration-add-task-btn'); if(addTaskBtn) addTaskBtn.addEventListener('click', () => this.createTaskFromInspiration(item.id)); return card; },
+             showEditModal(id) { const form = document.getElementById('inspiration-form'); if (!form) return; form.reset(); document.getElementById('inspiration-id').value = id || ''; document.getElementById('delete-inspiration-btn').style.display = id ? 'block' : 'none'; if(id) { const item = app.state.inspirations.find(i => i.id === id); if (!item) return; document.getElementById('inspiration-title').value = item.title; document.getElementById('inspiration-url').value = item.url; document.getElementById('inspiration-image').value = item.image || ''; document.getElementById('inspiration-notes').value = item.notes || ''; } app.showModal('inspiration-modal'); },
+             handleSubmit(e) { e.preventDefault(); const id = document.getElementById('inspiration-id').value; const data = { title: document.getElementById('inspiration-title').value, url: document.getElementById('inspiration-url').value, image: document.getElementById('inspiration-image').value, notes: document.getElementById('inspiration-notes').value }; if(id) { const index = app.state.inspirations.findIndex(i => i.id === id); if (index !== -1) app.state.inspirations[index] = {...app.state.inspirations[index], ...data}; } else { app.state.inspirations.push({id: `insp-${Date.now()}`, ...data}); } app.saveState(); this.render(); app.hideModal('inspiration-modal'); },
+             handleDelete() { const id = document.getElementById('inspiration-id').value; if (id) { app.state.inspirations = app.state.inspirations.filter(i => i.id !== id); app.saveState(); this.render(); app.hideModal('inspiration-modal'); } },
+             createTaskFromInspiration(inspirationId) { const inspiration = app.state.inspirations.find(i => i.id === inspirationId); if (inspiration) { tasks.showEditModal(); setTimeout(() => { document.getElementById('task-name').value = `Inspiracja: ${inspiration.title}`; document.getElementById('task-quadrant').value = '2'; }, 100); } }
+       };
+        const notebook = {
+             render() { const area = document.getElementById('notebook-area'); if (area) area.value = app.state.notebook || ''; },
+             save() { const area = document.getElementById('notebook-area'); if (area) { app.state.notebook = area.value; app.saveState(); } },
+             tidyUp() {
+                 const text = document.getElementById('notebook-area')?.value || ''; if (!text.trim()) return;
+                 const lines = text.split('\n'); const potentialTasks = []; const remainingLines = [];
+                 lines.forEach(line => { if (line.trim().match(/^[-*]\s|\b(zrobić|kupić|wysłać|zadzwonić|umówić|zaplanować)\b/i)) { potentialTasks.push(line.trim().replace(/^[-*]\s*/, '')); } else { remainingLines.push(line); } });
+                 if (potentialTasks.length === 0) { app.showAlert("Info", "Nie znaleziono potencjalnych zadań do wydzielenia."); return; }
+                 const modal = document.getElementById('tidy-confirm-modal'); const message = document.getElementById('tidy-confirm-message'); const confirmBtn = document.getElementById('tidy-confirm-btn'); const cancelBtn = document.getElementById('tidy-cancel-btn'); if (!modal || !message || !confirmBtn || !cancelBtn) return;
+                 message.innerHTML = `Znaleziono ${potentialTasks.length} potencjalnych zadań:<br><ul>${potentialTasks.map(t => `<li>${t}</li>`).join('')}</ul>Czy chcesz je dodać do listy zadań (jako ważne, niepilne) i usunąć z notatnika?`;
+                 const confirmHandler = () => { potentialTasks.forEach(name => app.state.tasks.push({ id: `task-${Date.now()}-${Math.random()}`, name, quadrant: '2', completed: false, timeSpent: 0 })); document.getElementById('notebook-area').value = remainingLines.join('\n'); notebook.save(); tasks.render(); app.hideModal('tidy-confirm-modal'); app.showAlert("Sukces", "Zadania zostały dodane."); removeListeners(); };
+                 const cancelHandler = () => { app.hideModal('tidy-confirm-modal'); removeListeners(); };
+                 const removeListeners = () => { confirmBtn.removeEventListener('click', confirmHandler); cancelBtn.removeEventListener('click', cancelHandler); };
+                 // Upewnij się, że listenery są odpięte przed dodaniem nowych
+                 confirmBtn.removeEventListener('click', confirmHandler); cancelBtn.removeEventListener('click', cancelHandler);
+                 confirmBtn.addEventListener('click', confirmHandler); cancelBtn.addEventListener('click', cancelHandler);
+                 app.showModal('tidy-confirm-modal');
+             }
+       };
+        const weeklyReview = {
+             show() { const content = document.getElementById('weekly-review-content'); if (!content) return; const today = new Date(); const lastWeek = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 7); const tasksInRange = (app.state.tasks || []).filter(t => { try { const taskDate = new Date(parseInt(t.id.split('-')[1])); return taskDate >= lastWeek; } catch { return false; } }); const tasksCompleted = tasksInRange.filter(t => t.completed).length; const tasksTotal = tasksInRange.length; content.innerHTML = `<h4>Twoje postępy w ostatnim tygodniu:</h4><p>✅ Ukończyłaś <strong>${tasksCompleted}</strong> z ${tasksTotal > 0 ? tasksTotal : 0} zadań.</p><hr><h4>Refleksja:</h4><p>Co poszło dobrze? Co można poprawić w nadchodzącym tygodniu?</p>`; app.showModal('weekly-review-modal'); }
+       };
+        const focusMode = {
+             timerInterval: null, timeLeft: 1500, isRunning: false, currentSound: null, selectedSoundKey: null, sounds: {},
+             initSounds() { this.sounds = { toggle: document.getElementById("audio-toggle"), start: document.getElementById("audio-start"), end: document.getElementById("audio-end"), rain: document.getElementById("audio-rain"), cafe: document.getElementById("audio-cafe"), noise: document.getElementById("audio-noise") }; Object.values(this.sounds).forEach(s => { if(s) { s.volume = 0; s.play().then(() => s.pause()).catch(()=>{}); } }); document.body.addEventListener('click', () => { Object.values(this.sounds).forEach(s => { if(s) s.volume = 0.5; }); }, { once: true }); console.log("Focus mode sounds initialized."); },
+             show() { this.reset(); this.updateSoundButtons(); app.showModal('focus-modal'); },
+             hide() { this.stop(); if (this.currentSound) { this.currentSound.pause(); this.currentSound.currentTime = 0; } this.selectedSoundKey = null; app.hideModal('focus-modal'); },
+             toggle() { this.isRunning ? this.stop() : this.start(); },
+             start() { if (this.isRunning) return; this.isRunning = true; document.getElementById('focus-start-stop').textContent = 'Pauza'; if(this.sounds.start) { this.sounds.start.currentTime=0; this.sounds.start.play().catch(e=>console.warn("Audio start error:",e)); } if (this.currentSound) this.currentSound.play().catch(e=>console.warn("Audio bg error:",e)); this.timerInterval = setInterval(() => { this.timeLeft--; this.updateDisplay(); if (this.timeLeft <= 0) { this.stop(); this.timeLeft = 1500; if(this.sounds.end) { this.sounds.end.currentTime = 0; this.sounds.end.play().catch(e=>console.warn("Audio end error:",e)); } app.sendNotification('Koniec!', 'Czas na przerwę! Świetna robota!'); this.updateDisplay(); } }, 1000); },
+             stop() { if (!this.isRunning) return; this.isRunning = false; document.getElementById('focus-start-stop').textContent = 'Start'; if (this.currentSound) this.currentSound.pause(); clearInterval(this.timerInterval); this.timerInterval = null; },
+             reset() { this.stop(); this.timeLeft = 1500; this.updateDisplay(); },
+             updateDisplay() { const el = document.getElementById('focus-timer'); if (!el) return; const minutes = Math.floor(this.timeLeft / 60).toString().padStart(2, '0'); const seconds = (this.timeLeft % 60).toString().padStart(2, '0'); el.textContent = `${minutes}:${seconds}`; },
+             playSound(soundKey) {
+                 if (this.selectedSoundKey === soundKey) { if (this.currentSound) { this.currentSound.pause(); this.currentSound.currentTime = 0; } this.currentSound = null; this.selectedSoundKey = null; }
+                 else { if (this.currentSound) { this.currentSound.pause(); this.currentSound.currentTime = 0; } this.selectedSoundKey = soundKey; this.currentSound = this.sounds[soundKey];
+                      if (this.currentSound) { this.currentSound.currentTime = 0; if (this.isRunning) this.currentSound.play().catch(e=>console.warn(`Audio ${soundKey} error:`,e)); }
+                      else { console.warn(`Nie znaleziono dźwięku: ${soundKey}`); this.selectedSoundKey = null; }
+                 }
+                 if(this.sounds.toggle) { this.sounds.toggle.currentTime = 0; this.sounds.toggle.play().catch(e=>console.warn("Audio toggle error:",e)); } this.updateSoundButtons();
+             },
+             updateSoundButtons() { document.querySelectorAll('#focus-sounds button').forEach(btn => { btn.classList.toggle('active', btn.dataset.sound === this.selectedSoundKey); }); }
+       };
+
+        // =================================================================================
+        // == APLIKACJA GŁÓWNA (app.js) - Definicja i Inicjalizacja ==
+        // =================================================================================
+        const app = {
+            state: {
+                 theme: 'light',
+                 tasks: [], payments: [], health: [], inspirations: [], notebook: '',
+                 // ZMIENIONE: Domyślny stan dla dailyPlan z nową strukturą
+                 dailyPlan: { 
+                    date: new Date().toISOString().slice(0, 10), 
+                    water: { goal: 2.0, current: 0 }, 
+                    meds: { morning: false, evening: false }, 
+                    mealsToday: null, 
+                    // NOWE: Domyślne ustawienia logistyki
+                    schoolLogistics: {
+                        kid1: { travelTime: 20 },
+                        kid2: { travelTime: 15 }
+                    },
+                    // NOWE: Domyślna struktura planu lekcji
+                    lessonPlan: {
+                        monday: { text: '', kid1_start: '', kid1_end: '', kid2_start: '', kid2_end: '' },
+                        tuesday: { text: '', kid1_start: '', kid1_end: '', kid2_start: '', kid2_end: '' },
+                        wednesday: { text: '', kid1_start: '', kid1_end: '', kid2_start: '', kid2_end: '' },
+                        thursday: { text: '', kid1_start: '', kid1_end: '', kid2_start: '', kid2_end: '' },
+                        friday: { text: '', kid1_start: '', kid1_end: '', kid2_start: '', kid2_end: '' }
+                    }
+                },
+                 uxChallenge: { date: '', challenge: '' },
+                 joke: { date: '', joke: '' }, // Zaktualizowane z 'excuse' na 'joke'
+                 focusDay: { date: '', motto: '', strategicGoal: '' },
+                 dailyReflection: { date: '', grateful: '', success: '' }
+            },
+            init() {
+                 this.loadState(); this.applyTheme();
+                 if (typeof focusMode !== 'undefined' && typeof focusMode.initSounds === 'function') { focusMode.initSounds(); } else { console.error("focusMode.initSounds error!"); }
+                 this.setupEventListeners(); this.renderAll(); this.requestNotificationPermission(); console.log("App initialized");
+            },
+            loadState() {
+                const savedStateString = localStorage.getItem('appState');
+                const defaultState = JSON.parse(JSON.stringify(this.state)); // Głęboka kopia domyślnego stanu
+                let finalState = { ...defaultState };
+                let needsSave = false;
+        
+                if (savedStateString) {
+                    try {
+                        const parsedState = JSON.parse(savedStateString);
+                        
+                        // Migracja: usunięcie "excuse" i dodanie "joke" jeśli nie istnieje
+                        if ('excuse' in parsedState && !('joke' in parsedState)) {
+                            delete parsedState.excuse;
+                            needsSave = true;
+                        }
+                        
+                        // Scalanie, używając defaultState jako bazy
+                        for (const key in defaultState) {
+                            if (parsedState.hasOwnProperty(key)) {
+                                // Proste typy i tablice - nadpisz
+                                if (typeof defaultState[key] !== 'object' || defaultState[key] === null || Array.isArray(defaultState[key])) {
+                                    if ((Array.isArray(defaultState[key]) && Array.isArray(parsedState[key])) || (!Array.isArray(defaultState[key]) && !Array.isArray(parsedState[key]))) {
+                                         finalState[key] = parsedState[key];
+                                    } else {
+                                        console.warn(`Niezgodność typu dla klucza '${key}'. Używam wartości domyślnej.`);
+                                        finalState[key] = defaultState[key];
+                                        needsSave = true;
+                                    }
+                                }
+                                // Obiekty (wymagają głębszego scalania)
+                                else if (typeof defaultState[key] === 'object' && !Array.isArray(defaultState[key])) {
+                                    if (typeof parsedState[key] === 'object' && parsedState[key] !== null && !Array.isArray(parsedState[key])) {
+                                        
+                                        // Specjalna obsługa dla dailyPlan (głębsze scalanie)
+                                        if (key === 'dailyPlan') {
+                                            // Scalanie prostych właściwości dailyPlan
+                                            finalState.dailyPlan = { ...defaultState.dailyPlan, ...parsedState.dailyPlan };
+                                            
+                                            // Scalanie zagnieżdżonych obiektów
+                                            finalState.dailyPlan.water = { ...defaultState.dailyPlan.water, ...(parsedState.dailyPlan.water || {}) };
+                                            finalState.dailyPlan.meds = { ...defaultState.dailyPlan.meds, ...(parsedState.dailyPlan.meds || {}) };
+                                            
+                                            // NOWE: Scalanie schoolLogistics
+                                            finalState.dailyPlan.schoolLogistics = { ...defaultState.dailyPlan.schoolLogistics, ...(parsedState.dailyPlan.schoolLogistics || {}) };
+                                            finalState.dailyPlan.schoolLogistics.kid1 = { ...defaultState.dailyPlan.schoolLogistics.kid1, ...(parsedState.dailyPlan.schoolLogistics?.kid1 || {}) };
+                                            finalState.dailyPlan.schoolLogistics.kid2 = { ...defaultState.dailyPlan.schoolLogistics.kid2, ...(parsedState.dailyPlan.schoolLogistics?.kid2 || {}) };
+                                            
+                                            // NOWE: Scalanie i MIGRACJA lessonPlan
+                                            const mergedLessonPlan = { ...defaultState.dailyPlan.lessonPlan };
+                                            for (const dayKey in defaultState.dailyPlan.lessonPlan) {
+                                                if (parsedState.dailyPlan?.lessonPlan?.[dayKey]) {
+                                                    // Sprawdź, czy zapisany stan jest obiektem (nowy format), czy stringiem (stary format)
+                                                    if (typeof parsedState.dailyPlan.lessonPlan[dayKey] === 'object') {
+                                                        mergedLessonPlan[dayKey] = { ...defaultState.dailyPlan.lessonPlan[dayKey], ...parsedState.dailyPlan.lessonPlan[dayKey] };
+                                                    } else if (typeof parsedState.dailyPlan.lessonPlan[dayKey] === 'string') {
+                                                        // Migracja ze starego formatu (string) do nowego (obiekt)
+                                                        mergedLessonPlan[dayKey] = { ...defaultState.dailyPlan.lessonPlan[dayKey], text: parsedState.dailyPlan.lessonPlan[dayKey] };
+                                                        needsSave = true; // Wymuś zapis po migracji
+                                                    }
+                                                }
+                                            }
+                                            finalState.dailyPlan.lessonPlan = mergedLessonPlan;
+
+                                        } else {
+                                            // Domyślne płytkie scalanie dla innych obiektów
+                                            finalState[key] = { ...defaultState[key], ...parsedState[key] };
+                                        }
+                                        
+                                    } else {
+                                        console.warn(`Niezgodność typu obiektu dla klucza '${key}'. Używam wartości domyślnej.`);
+                                        finalState[key] = defaultState[key];
+                                        needsSave = true;
+                                    }
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        console.error("Błąd podczas ładowania stanu:", e);
+                        localStorage.removeItem('appState');
+                        finalState = defaultState;
+                        needsSave = true;
+                        setTimeout(() => this.showAlert("Błąd ładowania", "Nie udało się wczytać danych. Aplikacja używa ustawień domyślnych."), 0);
+                    }
+                } else {
+                    needsSave = true;
+                }
+        
+                this.state = finalState;
+        
+                if (needsSave) {
+                    console.log("Zapisywanie stanu po inicjalizacji/poprawkach.");
+                    this.saveState();
+                }
+            },
+            saveState() { try { localStorage.setItem('appState', JSON.stringify(this.state)); } catch (e) { console.error("Błąd zapisu stanu:", e); } },
+            renderAll() {
+                 console.log("Wywołano renderAll");
+                 requestAnimationFrame(() => {
+                     console.log("Renderowanie komponentów...");
+                     try { pulpit.render(); } catch (e) { console.error("Błąd renderowania pulpitu:", e); }
+                     try { tasks.render(); } catch (e) { console.error("Błąd renderowania zadań:", e); }
+                     try { payments.render(); } catch (e) { console.error("Błąd renderowania płatności:", e); }
+                     try { health.render(); } catch (e) { console.error("Błąd renderowania zdrowia:", e); }
+                     try { dailyPlan.render(); } catch (e) { console.error("Błąd renderowania planu dnia:", e); }
+                     try { inspirations.render(); } catch (e) { console.error("Błąd renderowania inspiracji:", e); }
+                     try { notebook.render(); } catch (e) { console.error("Błąd renderowania notatnika:", e); }
+                     console.log("Zakończono renderowanie.");
+                 });
+            },
+            applyTheme() { document.body.classList.toggle('dark-mode', this.state.theme === 'dark'); document.getElementById('theme-toggle').textContent = this.state.theme === 'dark' ? '☀️' : '🌙'; },
+            toggleTheme() { this.state.theme = this.state.theme === 'light' ? 'dark' : 'light'; this.applyTheme(); this.saveState(); },
+            toggleZenMode() { document.body.classList.toggle('zen-mode'); },
+            navigateTo(pageId) {
+                 document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); const page = document.getElementById(pageId); if (page) page.classList.add('active'); else console.warn(`Nie znaleziono strony: ${pageId}`);
+                 document.querySelectorAll('.nav-button').forEach(b => b.classList.remove('active')); const button = document.querySelector(`.nav-button[data-page="${pageId}"]`); if (button) button.classList.add('active');
+            },
+            showModal(modalId) { const m=document.getElementById(modalId); if(m) m.classList.add('visible');},
+            hideModal(modalId) { const m=document.getElementById(modalId); if(m) m.classList.remove('visible');},
+            showAlert(title, message) { const t=document.getElementById('alert-title'), ms=document.getElementById('alert-message'); if(t) t.textContent=title; if(ms) ms.textContent=message; this.showModal('alert-modal');},
+            requestNotificationPermission() { if ('Notification' in window && Notification.permission !== 'granted') { Notification.requestPermission(); } },
+            sendNotification(title, body) { if ('Notification' in window && Notification.permission === 'granted') { new Notification(title, { body: body }); } },
+            setupEventListeners() {
+                 const addSafeListener = (selector, event, handler, options = {}) => { try { const element = document.querySelector(selector); if (element) { element.removeEventListener(event, handler); element.addEventListener(event, handler, options); } else console.warn(`Listener: Element ${selector} not found.`); } catch (e) { console.error(`Błąd dodawania listenera dla ${selector}:`, e); } };
+                 console.log("Ustawianie listenerów...");
+                 addSafeListener('#theme-toggle', 'click', () => this.toggleTheme()); addSafeListener('#zen-mode-btn', 'click', () => this.toggleZenMode()); addSafeListener('#exit-zen-btn', 'click', () => this.toggleZenMode());
+                 const navBar = document.querySelector('.nav-bar'); if (navBar) { navBar.removeEventListener('click', this.handleNavClick); navBar.addEventListener('click', this.handleNavClick.bind(this)); }
+                 document.body.removeEventListener('click', this.handleModalClose); document.body.addEventListener('click', this.handleModalClose.bind(this));
+                 addSafeListener('#add-task-btn', 'click', () => tasks.showEditModal()); addSafeListener('#add-payment-btn', 'click', () => payments.showEditModal()); addSafeListener('#add-health-btn', 'click', () => health.showEditModal()); addSafeListener('#add-inspiration-btn', 'click', () => inspirations.showEditModal());
+                 addSafeListener('#task-form', 'submit', (e) => tasks.handleSubmit(e)); addSafeListener('#payment-form', 'submit', (e) => payments.handleSubmit(e)); addSafeListener('#health-form', 'submit', (e) => health.handleSubmit(e)); addSafeListener('#inspiration-form', 'submit', (e) => inspirations.handleSubmit(e));
+                 addSafeListener('#delete-task-btn', 'click', () => tasks.handleDelete()); addSafeListener('#delete-payment-btn', 'click', () => payments.handleDelete()); addSafeListener('#delete-health-btn', 'click', () => health.handleDelete()); addSafeListener('#delete-inspiration-btn', 'click', () => inspirations.handleDelete());
+                 addSafeListener('#sync-button', 'click', () => this.showModal('sync-modal')); addSafeListener('#export-json-btn', 'click', () => this.exportJSON()); addSafeListener('#import-json-btn', 'click', () => document.getElementById('import-json-input')?.click()); addSafeListener('#import-json-input', 'change', (e) => this.importJSON(e)); addSafeListener('#focus-btn', 'click', () => focusMode.show()); addSafeListener('#weekly-review-btn', 'click', () => weeklyReview.show()); addSafeListener('#brain-buddy-btn', 'click', () => tasks.brainBuddy());
+                 // ZMIENIONY LISTENER: z wymówki na żart
+                 addSafeListener('#generate-joke-btn', 'click', () => pulpit.generateJoke(true));
+                 addSafeListener('#focus-start-stop', 'click', () => focusMode.toggle()); addSafeListener('#focus-close', 'click', () => focusMode.hide());
+                 const focusSoundsContainer = document.querySelector('#focus-sounds'); if (focusSoundsContainer) { focusSoundsContainer.removeEventListener('click', this.handleFocusSoundClick); focusSoundsContainer.addEventListener('click', this.handleFocusSoundClick.bind(this)); }
+                 addSafeListener('#generate-menu-btn', 'click', () => dailyPlan.generateHealthyMenu());
+                 addSafeListener('#notebook-area', 'input', () => notebook.save()); addSafeListener('#notebook-tidy-btn', 'click', () => notebook.tidyUp());
+                 addSafeListener('#quick-note-btn', 'click', () => this.navigateTo('notatnik'));
+                 console.log("Listenery ustawione.");
+            },
+            handleNavClick(e) { const btn = e.target.closest('.nav-button'); if (btn?.dataset.page) this.navigateTo(btn.dataset.page); },
+            handleModalClose(e) { if (e.target.classList.contains('modal')) this.hideModal(e.target.id); if (e.target.classList.contains('close-modal')) this.hideModal(e.target.closest('.modal')?.id); },
+            handleFocusSoundClick(e) { const btn = e.target.closest('button'); if (btn?.dataset.sound) focusMode.playSound(btn.dataset.sound); },
+            exportJSON() { const d=JSON.stringify(this.state), u='data:application/json;charset=utf-8,'+encodeURIComponent(d), n='wezsiedoroboty-kopia.json', l=document.createElement('a'); l.href=u; l.download=n; l.click(); URL.revokeObjectURL(l.href); },
+            importJSON(event) {
+                 const file = event.target.files[0]; if (!file) return; const reader = new FileReader();
+                 reader.onload = (e) => {
+                     try {
+                          const importedState = JSON.parse(e.target.result);
+                          if (importedState && importedState.theme !== undefined) { // Proste sprawdzenie, czy plik jest poprawny
+                            // Używamy domyślnego stanu jako bazy do głębokiego scalenia
+                            const defaultState = JSON.parse(JSON.stringify(this.state)); 
+                            let newState = { ...defaultState };
+
+                            // Scalanie właściwości najwyższego poziomu
+                            for (const key in defaultState) {
+                                if (importedState.hasOwnProperty(key)) {
+                                    if (key === 'dailyPlan') {
+                                        // Specjalna obsługa dla dailyPlan
+                                        newState.dailyPlan = { ...defaultState.dailyPlan, ...(importedState.dailyPlan || {}) };
+                                        newState.dailyPlan.water = { ...defaultState.dailyPlan.water, ...(importedState.dailyPlan.water || {}) };
+                                        newState.dailyPlan.meds = { ...defaultState.dailyPlan.meds, ...(importedState.dailyPlan.meds || {}) };
+                                        
+                                        // Scalanie schoolLogistics
+                                        newState.dailyPlan.schoolLogistics = { ...defaultState.dailyPlan.schoolLogistics, ...(importedState.dailyPlan.schoolLogistics || {}) };
+                                        newState.dailyPlan.schoolLogistics.kid1 = { ...defaultState.dailyPlan.schoolLogistics.kid1, ...(importedState.dailyPlan.schoolLogistics?.kid1 || {}) };
+                                        newState.dailyPlan.schoolLogistics.kid2 = { ...defaultState.dailyPlan.schoolLogistics.kid2, ...(importedState.dailyPlan.schoolLogistics?.kid2 || {}) };
+
+                                        // Scalanie i migracja lessonPlan
+                                        const mergedLessonPlan = { ...defaultState.dailyPlan.lessonPlan };
+                                        for (const dayKey in defaultState.dailyPlan.lessonPlan) {
+                                            if (importedState.dailyPlan?.lessonPlan?.[dayKey]) {
+                                                if (typeof importedState.dailyPlan.lessonPlan[dayKey] === 'object') {
+                                                    mergedLessonPlan[dayKey] = { ...defaultState.dailyPlan.lessonPlan[dayKey], ...importedState.dailyPlan.lessonPlan[dayKey] };
+                                                } else if (typeof importedState.dailyPlan.lessonPlan[dayKey] === 'string') {
+                                                    mergedLessonPlan[dayKey] = { ...defaultState.dailyPlan.lessonPlan[dayKey], text: importedState.dailyPlan.lessonPlan[dayKey] };
+                                                }
+                                            }
+                                        }
+                                        newState.dailyPlan.lessonPlan = mergedLessonPlan;
+                                        
+                                    } else if (typeof defaultState[key] === 'object' && !Array.isArray(defaultState[key]) && defaultState[key] !== null) {
+                                        // Ogólne scalanie dla innych obiektów
+                                        newState[key] = { ...defaultState[key], ...(importedState[key] || {}) };
+                                    } else {
+                                        // Nadpisywanie dla prymitywów i tablic
+                                        newState[key] = importedState[key];
+                                    }
+                                }
+                            }
+                            // Migracja joke/excuse
+                            if ('excuse' in importedState && !('joke' in importedState)) {
+                                delete newState.excuse; // Usuń, jeśli istnieje
+                            }
+
+                            this.state = newState;
+                            this.saveState(); 
+                            this.applyTheme(); 
+                            this.renderAll(); 
+                            this.navigateTo('pulpit');
+                            this.showAlert('Sukces', 'Kopia zapasowa została wczytana.');
+                         } else { throw new Error('Nieprawidłowy format pliku kopii zapasowej.'); }
+                     } catch (error) { console.error("Błąd importu:", error); this.showAlert('Błąd', `Nie udało się wczytać kopii: ${error.message}`); }
+                     finally { this.hideModal('sync-modal'); event.target.value = null; }
+                 };
+                 reader.onerror = () => { this.showAlert('Błąd', 'Nie udało się odczytać pliku.'); }; reader.readAsText(file);
+            }
+        };
+
+        // ======================= Inicjalizacja Aplikacji =======================
+        app.init();
+    });
+    </script>
+</body>
+</html>
